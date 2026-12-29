@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capacity board</title>
+<meta name="claude:search" content="Capacity board for a video production team. It shows, per role, how much work client contracts ask for against what each team member can deliver in a month, with a gauge that says when to start hiring and how many more clients fit. People edit each person's capacity, clients, contracts, recording dates and pods, refresh delivery numbers from ClickUp, then save for everyone. Also called a capacity planner, resourcing board or hiring signal dashboard.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style id="css">/* Viral Bangers system (same tokens as the viralbangers.com client pages): cream page, white cards, black nav, orange accent, yellow highlight, Inter.
+   Layout: the answer first (gauge + room to sell + one tile per role), then the people who make the capacity, then the clients who use it. */
+:root{
+  color-scheme:light;
+  --bg:#F8F5F1; --bg2:#FFFFFF; --bg3:#F4F0EB; --bg4:#E9E3DC;
+  --text:#0A0A0A; --text2:#5E554E; --text3:#8A8079;
+  --accent:#ED7D37; --accent-h:#F7A36A; --accent-m:rgba(237,125,55,.14); --yellow:#FBD357; --purple:#6637ED;
+  --line:rgba(10,10,10,.07); --line2:rgba(10,10,10,.05); --line3:rgba(10,10,10,.18);
+  --ok:#1E8E4E; --warn:#9A6400; --crit:#D9480F; --over:#C92A2A; --info:#6637ED;
+  --ok-m:#E3F6E9; --warn-m:#FDF0C2; --crit-m:#FFE6D5; --over-m:#FDE3E1; --info-m:rgba(102,55,237,.1);
+  --sans:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r-sm:10px; --r-md:14px; --r-lg:22px; --r-xl:24px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+#app{max-width:1240px;margin:0 auto;padding:0 24px 120px}
+h1,h2,h3,p{margin:0}
+h1{font-size:16px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:30px;font-weight:600;letter-spacing:-.035em;line-height:1.2;text-wrap:balance}
+h3{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.cap{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.mono{font-variant-numeric:tabular-nums}
+mark{background:linear-gradient(var(--yellow),var(--yellow)) no-repeat 0 90%/100% 42%;color:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.t2{color:var(--text2)} .t3{color:var(--text3)} .small{font-size:13px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.c-ok{color:var(--ok)} .c-warn{color:var(--warn)} .c-crit{color:var(--crit)} .c-over{color:var(--over)}
+
+/* header */
+.top{--text:#fff;--text2:rgba(255,255,255,.78);--text3:rgba(255,255,255,.55);--bg2:rgba(255,255,255,.08);--bg3:rgba(255,255,255,.12);--line:rgba(255,255,255,.14);--line3:rgba(255,255,255,.3);color:#fff;position:sticky;top:0;z-index:20;background:rgba(10,10,10,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);margin:0 -24px;padding:12px 24px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.brand{display:flex;align-items:center;gap:10px}
+.brand i{width:14px;height:14px;border-radius:4px;background:var(--accent);box-shadow:0 0 0 3px rgba(237,125,55,.3)}
+.nav{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto}
+.nav a{color:var(--text2);text-decoration:none;font-size:14px;font-weight:500;padding:6px 12px;border-radius:999px;white-space:nowrap}
+.nav a:hover{color:var(--text);background:var(--bg3)}
+.month{display:flex;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2px}
+.month b{min-width:118px;text-align:center;font-size:14px;font-weight:600}
+.ib{border:0;background:transparent;width:30px;height:30px;border-radius:50%;color:var(--text2);font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.ib:hover{background:var(--bg3);color:var(--text)}
+.btn{border:1px solid var(--line3);background:transparent;border-radius:999px;padding:8px 18px;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover{border-color:var(--text2)}
+.btn.pri{background:#0A0A0A;border-color:#0A0A0A;color:#fff}
+.btn.pri:hover{background:#2B2622}
+.top .btn{background:var(--accent);border-color:var(--accent);color:#0A0A0A}
+.top .btn:hover{background:var(--accent-h)}
+.btn.soft{background:var(--accent-m);border-color:transparent;color:#9C4412}
+.btn.sm{padding:5px 12px;font-size:13px}
+.btn.bad{color:var(--crit);border-color:rgba(214,69,69,.45)}
+.btn:disabled{opacity:.4;cursor:default}
+.sync{font-size:12.5px;color:var(--text3);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.sync i.old{background:var(--warn)}
+
+section{padding-top:56px;scroll-margin-top:64px}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;margin-bottom:18px}
+.sh p{color:var(--text2);max-width:60ch;margin-top:6px;font-size:14.5px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--r-lg)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--bg3);color:var(--text2)}
+.pill.ok{background:var(--ok-m);color:var(--ok)} .pill.warn{background:var(--warn-m);color:var(--warn)}
+.pill.crit,.pill.over{background:var(--crit-m);color:var(--over)} .pill.info{background:var(--info-m);color:var(--info)}
+.note{background:var(--warn-m);border:0;color:#3A332E;border-left:3px solid var(--accent);border-radius:var(--r-md);padding:10px 14px;font-size:13.5px;margin-top:16px}
+
+/* hero */
+#overview{padding-top:28px}
+.hero{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px}
+.gauge{padding:22px 24px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.gauge svg{width:100%;max-width:300px;height:auto;display:block}
+.gauge .big{font:800 64px/1 var(--mono);letter-spacing:-.04em;margin-top:-74px}
+.gauge .state{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:8px}
+.answer{padding:24px 26px;display:flex;flex-direction:column;gap:18px;justify-content:space-between}
+.answer h2{font-size:30px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.fact{background:var(--bg3);border-radius:var(--r-md);padding:12px 14px}
+.fact b{display:block;font:700 26px/1.1 var(--mono);letter-spacing:-.03em;margin-top:4px}
+.fact span{font-size:12.5px;color:var(--text2)}
+.sim{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px;color:var(--text2)}
+.step{display:inline-flex;align-items:center;background:var(--bg3);border:1px solid var(--line);border-radius:999px}
+.step button{border:0;background:transparent;width:32px;height:32px;border-radius:50%;font-size:17px;color:var(--text2)}
+.step button:hover{background:var(--bg4);color:var(--text)}
+.step b{min-width:30px;text-align:center;font-family:var(--mono);color:var(--text)}
+
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:12px;margin-top:16px}
+.rt{padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:8px;color:inherit;position:relative}
+.rt:hover{border-color:var(--line3)}
+.rt.sel{border-color:var(--accent);background:linear-gradient(var(--accent-m),var(--accent-m)),var(--bg2)}
+.rt .n{font-size:13px;font-weight:600;color:var(--text2)}
+.rt .p{font:700 30px/1 var(--mono);letter-spacing:-.04em}
+.bar{position:relative;height:6px;border-radius:3px;background:var(--bg4);overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--ok)}
+.bar>i.warn{background:var(--warn)} .bar>i.crit,.bar>i.over{background:var(--crit)}
+.bar>u{position:absolute;top:0;bottom:0;width:1px;background:rgba(10,10,10,.4)}
+.bar>s{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(10,10,10,.45) 0 2px,transparent 2px 5px)}
+.rt .q{font-size:12px;color:var(--text3)}
+.rt .pill{white-space:normal;align-self:flex-start;text-align:left;border-radius:10px}
+.drill{margin-top:12px;padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px 32px}
+.drill .f{grid-column:1/-1;font-size:14px;color:var(--text2)}
+.drill .f b{color:var(--text)}
+.rows{display:flex;flex-direction:column}
+.rows div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line2);font-size:13.5px}
+.rows div span:last-child{font-family:var(--mono);color:var(--text2)}
+
+/* team */
+.rg{margin-top:26px}
+.rg:first-of-type{margin-top:0}
+.rgh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:12px}
+.rgh .sum{font-size:13px;color:var(--text2)}
+.rgh .sp{flex:1}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:12px}
+.pc{padding:16px;display:flex;flex-direction:column;gap:12px}
+.pc.off{opacity:.55}
+.pc.open{border-style:dashed;border-color:var(--line3);background:transparent}
+.pch{display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:var(--bg4);display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:var(--text2);flex:none}
+.av.s{width:24px;height:24px;font-size:9.5px;margin-left:-6px;border:2px solid var(--bg2)}
+.av.s:first-child{margin-left:0}
+.pch .nm{flex:1;min-width:0}
+.pch .nm b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.pch .nm span{font-size:12px;color:var(--text3)}
+.capline{display:flex;align-items:center;gap:10px}
+.capnum{font:700 34px/1 var(--mono);letter-spacing:-.04em;background:transparent;border:0;border-bottom:1px dashed var(--line3);width:74px;padding:0 0 2px;color:var(--text);text-align:left;-moz-appearance:textfield}
+.capnum::-webkit-outer-spin-button,.capnum::-webkit-inner-spin-button{-webkit-appearance:none}
+.capnum:focus{outline:0;border-bottom-color:var(--accent)}
+.capline .u{flex:1;font-size:12.5px;color:var(--text2);line-height:1.3}
+.seg{display:inline-flex;background:var(--bg3);border-radius:999px;padding:2px}
+.seg button{border:0;background:transparent;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;color:var(--text3)}
+.seg button.on{background:var(--bg4);color:var(--text)}
+.meas{font-size:12.5px;color:var(--text2);display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:26px}
+.spark{display:inline-flex;align-items:flex-end;gap:2px;height:20px}
+.spark i{width:5px;background:var(--text3);border-radius:1px;min-height:1px}
+.spark i:last-child{background:var(--accent)}
+.av{background:var(--yellow)!important;color:#0A0A0A!important}
+.pc.open .av{background:var(--bg4)!important}
+.pcf{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.addc{border:1px dashed var(--line3);background:transparent;border-radius:var(--r-lg);min-height:120px;color:var(--text2);font-weight:600;font-size:14px}
+.addc:hover{border-color:var(--accent);color:var(--accent)}
+
+/* clients */
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.chipb{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:var(--text2)}
+.chipb.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.cl{display:flex;flex-direction:column}
+.cr{display:grid;grid-template-columns:minmax(140px,1fr) 96px minmax(300px,1.4fr) 262px 96px 34px;gap:14px;align-items:center;padding:12px 18px;border-top:1px solid var(--line2)}
+.cr:first-child{border-top:0}
+.cr.head{padding-top:12px;padding-bottom:10px}
+.cr.dim>*:not(:last-child):not(.keep){opacity:.45}
+.cr .nm b{display:block;font-weight:600}
+.cr .nm span{font-size:12px;color:var(--text3)}
+.mini{display:inline-flex;align-items:center;gap:2px}
+.mini button{border:0;background:var(--bg3);width:24px;height:24px;border-radius:50%;color:var(--text2);font-size:14px;line-height:1}
+.mini button:hover{background:var(--bg4);color:var(--text)}
+.mini b{min-width:30px;text-align:center;font:700 17px var(--mono)}
+.tg{border:1px solid var(--line);background:transparent;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:600;color:var(--text3);margin:2px 2px 2px 0;text-decoration:line-through}
+.tg.on{background:var(--bg4);border-color:transparent;color:var(--text);text-decoration:none}
+input[type=date],input[type=text],input[type=number],input[type=month],select{background:var(--bg3);border:1px solid var(--line);border-radius:var(--r-sm);padding:6px 9px;min-width:0;color:var(--text)}
+input[type=date]{font-size:12.5px;width:132px;padding:5px 7px}
+input:focus,select:focus{border-color:var(--accent);outline:0}
+.sw{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text2);cursor:pointer}
+.sw input{appearance:none;-webkit-appearance:none;width:30px;height:18px;border-radius:999px;background:var(--bg4);position:relative;margin:0;cursor:pointer;border:0;padding:0}
+.sw input::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--text3);transition:transform .15s}
+.sw input::after{background:#fff}
+.sw input:checked{background:#0A0A0A}
+.sw input:checked::after{transform:translateX(12px);background:var(--yellow)}
+.prog{font-size:12px;color:var(--text2)}
+.prog .bar{margin-top:5px}
+.foot{padding:14px 18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13.5px;color:var(--text2)}
+
+/* weeks */
+.scroll{overflow-x:auto}
+table{border-collapse:separate;border-spacing:4px;width:100%;font-size:13.5px}
+th{font-size:11.5px;font-weight:600;color:var(--text3);text-align:center;padding:6px 8px;white-space:nowrap;letter-spacing:.04em;text-transform:uppercase}
+th:first-child,td:first-child{text-align:left;font-weight:600;white-space:nowrap;padding-right:16px}
+td.hc{text-align:center;font-family:var(--mono);font-weight:600;border-radius:var(--r-sm);padding:9px 6px;background:var(--bg3);color:var(--text3);min-width:68px}
+td.hc.ok{background:var(--ok-m);color:var(--ok)} td.hc.warn{background:var(--warn-m);color:var(--warn)}
+td.hc.crit{background:var(--crit-m);color:var(--over)} td.hc.over{background:#D64545;color:#fff}
+
+/* pods */
+.pods{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.pod{padding:18px}
+.pod input.title{background:transparent;border:0;border-bottom:1px dashed var(--line3);border-radius:0;font-weight:700;font-size:18px;padding:0 0 3px;width:100%}
+.pod .rows{margin-top:10px}
+
+/* dialog + save bar */
+dialog{border:0;border-radius:var(--r-xl);background:#fff;box-shadow:0 30px 80px rgba(10,10,10,.35);color:var(--text);padding:0;width:min(580px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(10,10,10,.55)}
+.dlg{padding:24px;display:flex;flex-direction:column;gap:18px}
+.dlg .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.dlg label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--text2)}
+.dlg label input,.dlg label select{width:100%;background:var(--bg3)}
+.dlg .full{grid-column:1/-1}
+.dlg .acts{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.savebar{--text:#fff;--text2:rgba(255,255,255,.8);--line3:rgba(255,255,255,.3);color:#fff;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:30;background:#0A0A0A;border:0;border-radius:999px;padding:8px 8px 8px 20px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 40px rgba(10,10,10,.35);font-size:14px;max-width:calc(100vw - 24px)}
+.savebar .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr}
+  .cr{grid-template-columns:1fr 1fr;gap:10px 14px}
+  .cr.head{display:none}
+  .cr .nm{grid-column:1/-1}
+  .drill{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  #app{padding:0 16px 120px}.top{margin:0 -16px;padding:10px 16px}
+  .facts{grid-template-columns:1fr}
+  .answer h2{font-size:24px}
+  .nav{order:5;flex-basis:100%}
+}
+@media (prefers-reduced-motion:no-preference){.bar>i{transition:width .25s ease}}
+
+.savebar .btn.pri{background:var(--accent);border-color:var(--accent);color:#0A0A0A}
+.savebar .dot{background:var(--yellow)}
+.gauge .big,.fact b,.rt .p,.capnum,.mini b{font-family:var(--sans);font-variant-numeric:tabular-nums;font-weight:700}
+.seg button.on{background:#0A0A0A;color:#fff}
+.tg.on{background:#0A0A0A;color:#fff}
+.cap{color:var(--accent);letter-spacing:.14em;font-weight:700}
+th,.cr.head{color:var(--text3);letter-spacing:.06em}
+.cr .keep{flex-wrap:nowrap!important}
+
+/* polish pass: calm surfaces, colour only where it carries the status */
+body{font-size:15px;letter-spacing:-.005em}
+#app{max-width:1280px}
+.card{border-color:var(--line);box-shadow:0 1px 2px rgba(10,10,10,.03),0 12px 32px -18px rgba(10,10,10,.12)}
+h2{font-size:34px}
+.sh{margin-bottom:22px}
+section{padding-top:72px}
+.hero{gap:14px;grid-template-columns:minmax(300px,360px) 1fr}
+.gauge{--ok:#54FA80;--warn:#FBD357;--crit:#FF9A5A;--over:#FF6B5E;--text2:rgba(255,255,255,.72);--text3:rgba(255,255,255,.5);background:#0A0A0A;border-color:#0A0A0A;color:#fff;justify-content:center;padding:30px 24px 26px;position:relative;overflow:hidden}
+.gauge::before{content:"";position:absolute;width:280px;height:280px;border-radius:50%;background:var(--accent);filter:blur(90px);opacity:.28;top:-150px;right:-120px;pointer-events:none}
+.gauge>*{position:relative}
+.gauge .big{font-size:68px;letter-spacing:-.05em;color:#fff!important}
+.gauge .state{letter-spacing:.14em;font-size:12px;margin-top:10px}
+.answer{padding:30px 32px}
+.answer h2{font-size:38px;line-height:1.08;letter-spacing:-.04em;max-width:18ch}
+.need{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{display:inline-flex;align-items:center;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600;background:var(--bg3);color:var(--text)}
+.chip.over{background:#0A0A0A;color:#fff}
+.chip.crit{background:var(--crit-m);color:#8A2C06}
+.chip.warn{background:var(--warn-m);color:#6B4700}
+.fact{background:var(--bg);border-radius:16px;padding:14px 16px}
+.fact b{font-size:30px;margin:6px 0 2px}
+.roles{gap:10px;margin-top:14px}
+.rt{padding:16px;gap:10px;box-shadow:none}
+.rt:hover{transform:translateY(-1px);box-shadow:0 12px 28px -16px rgba(10,10,10,.25)}
+.rt.sel{border-color:#0A0A0A;background:#fff;box-shadow:0 0 0 1px #0A0A0A}
+.rt .p{color:var(--text)!important;font-size:32px;letter-spacing:-.045em}
+.rt .n{color:var(--text2);font-weight:600}
+.rt .pill{border-radius:999px;padding:4px 10px}
+.bar{height:5px;background:var(--bg4)}
+.bar>i.crit{background:var(--crit)} .bar>i.over{background:var(--over)} .bar>i.warn{background:#E5A800}
+.pill.crit{background:var(--crit-m);color:#8A2C06} .pill.over{background:var(--over-m);color:var(--over)} .pill.warn{background:var(--warn-m);color:#6B4700}
+.note{background:#fff;border:1px solid var(--line);border-left:3px solid var(--accent);color:var(--text2);border-radius:14px;padding:12px 16px}
+.rgh h3{font-size:18px;font-weight:600;letter-spacing:-.02em}
+.rg{margin-top:36px}
+.pc{padding:18px;gap:14px;box-shadow:none}
+.pc.open{box-shadow:none}
+.capnum{background:var(--bg3);border:1px solid transparent;border-radius:12px;padding:8px 10px;width:84px;font-size:32px;text-align:center}
+.capnum:hover{border-color:var(--line3)}
+.capnum:focus{border-color:#0A0A0A;background:#fff}
+.addc{background:transparent;border-radius:22px}
+.addc:hover{border-color:#0A0A0A;color:#0A0A0A;background:#fff}
+.cl{overflow:hidden}
+.cr{padding:14px 22px}
+.cr:not(.head):hover{background:#FCFAF8}
+.cr.head{background:var(--bg3);font-size:11px}
+.tg{padding:3px 10px}
+.tg.on{background:var(--bg3);color:var(--text);border-color:transparent}
+.seg button.on{background:#fff;color:#0A0A0A;box-shadow:0 1px 3px rgba(10,10,10,.18)}
+.mini button{background:var(--bg3)}
+table{border-spacing:5px}
+td.hc{background:var(--bg3);color:var(--text2);border-radius:10px;font-family:var(--sans);font-variant-numeric:tabular-nums}
+td.hc.ok{background:var(--ok-m);color:#146C3A} td.hc.warn{background:var(--warn-m);color:#6B4700}
+td.hc.crit{background:var(--crit-m);color:#8A2C06} td.hc.over{background:var(--over-m);color:var(--over)}
+.scroll.card,.card:has(>table){padding:14px}
+.chipb.on{background:#0A0A0A;color:#fff;border-color:#0A0A0A}
+.c-crit{color:var(--crit)} .c-over{color:var(--over)}
+@media (max-width:560px){.answer h2{font-size:28px}h2{font-size:26px}.gauge .big{font-size:56px}}
+
+/* confirm list, source tags, how it works */
+.chip.more{background:transparent;border:1px dashed var(--line3);color:var(--text2);font-weight:500}
+.conf{margin-top:14px;overflow:hidden}
+.confh{width:100%;border:0;background:transparent;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:16px 20px;text-align:left;font-size:14.5px}
+.confh .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-m);flex:none}
+.confh .chev{margin-left:auto;font-weight:600;border:1px solid var(--line3);border-radius:999px;padding:5px 14px;font-size:13px}
+.confh:hover .chev{background:#0A0A0A;color:#fff;border-color:#0A0A0A}
+.confb{display:grid;grid-template-columns:1fr 1fr;gap:8px 36px;padding:6px 20px 20px;border-top:1px solid var(--line2)}
+.confb .cap{margin:14px 0 6px}
+.cfr{display:grid;grid-template-columns:1fr auto 104px auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.cfr>span:first-child{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-width:0}
+.cfn{width:64px!important;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.cr .nm .pill{margin-top:5px;font-size:11px;padding:2px 8px}
+.cr .nm>span:not(.pill){display:block}
+.howg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.hw{padding:22px 24px;display:flex;flex-direction:column;gap:10px;box-shadow:none}
+.hw h3{font-size:19px;letter-spacing:-.02em;line-height:1.25}
+.hw p,.hw li{font-size:14.5px;color:var(--text2);line-height:1.55}
+.hw ol{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.hw li b{color:var(--text)}
+.lg{display:grid;grid-template-columns:132px 1fr;gap:10px;align-items:center;font-size:14px;color:var(--text2)}
+.lg .pill{justify-self:start}
+@media (max-width:980px){.confb{grid-template-columns:1fr}.cr .keep{flex-wrap:wrap!important}}
+@media (max-width:560px){.cfr{grid-template-columns:1fr auto auto}.cfr .small{display:none}.answer{padding:22px 20px}.people{grid-template-columns:1fr}.lg{grid-template-columns:1fr}.top .sync{display:none}.month b{min-width:96px}}
+@media (max-width:980px){.hero{grid-template-columns:1fr}.gauge{padding:22px 20px}}
+@media (max-width:560px){
+  .savebar{left:12px;right:12px;transform:none;max-width:none;border-radius:20px;padding:10px 10px 10px 16px;font-size:13px;gap:8px}
+  .savebar>span:not(.dot){flex:1}
+  .facts{grid-template-columns:1fr 1fr}.facts .fact:first-child{grid-column:1/-1}
+  .roles{grid-template-columns:1fr 1fr}
+  .cr{grid-template-columns:1fr auto;padding:14px 16px}
+  .cr>span:nth-child(3),.cr .keep{grid-column:1/-1}
+  section{padding-top:48px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<script type="application/json" id="state">{"rev": 1, "updated": "2026-12-29", "sync": {"at": "2026-12-28", "weeks": ["2026-11-02", "2026-11-09", "2026-11-16", "2026-11-23", "2026-11-30", "2026-12-07", "2026-12-14", "2026-12-21"]}, "settings": {"warn": 80, "crit": 90, "buffer": 10, "stdVideos": 4}, "pods": [{"id": "a", "name": "Pod A"}, {"id": "b", "name": "Pod B"}], "roles": [{"id": "ideas", "name": "Strategy and ideas", "short": "Ideas", "unit": "ideas", "basis": "video", "offset": -4, "spread": 1, "hireCap": 40, "hire": "strategist"}, {"id": "concepts", "name": "Thumbnail concepts", "short": "Concepts", "unit": "concept sets", "basis": "video", "offset": -3, "spread": 1, "hireCap": 60, "hire": "thumbnail strategist"}, {"id": "scripts", "name": "Scripts", "short": "Scripts", "unit": "scripts", "basis": "video", "offset": -2, "spread": 2, "hireCap": 20, "hire": "freelance scriptwriter"}, {"id": "edit", "name": "Editing", "short": "Edit", "unit": "edits", "basis": "video", "offset": 0, "spread": 4, "hireCap": 8, "hire": "editor"}, {"id": "qc", "name": "Video QC", "short": "QC", "unit": "reviews", "basis": "video", "offset": 1, "spread": 4, "hireCap": 60, "hire": "video QC"}, {"id": "thumbs", "name": "Thumbnail design", "short": "Thumbs", "unit": "thumbnails", "basis": "video", "offset": 1, "spread": 4, "hireCap": 20, "hire": "freelance designer"}, {"id": "accounts", "name": "Client management", "short": "CSM", "unit": "clients", "basis": "client", "offset": 0, "spread": 1, "hireCap": 20, "hire": "CSM"}], "clients": [{"id": "c1", "name": "Sample Client 1", "pod": "a", "videos": 8, "start": "", "end": "", "paused": false, "verified": true, "fee": null, "per": {}, "months": {"2027-01": {"rec": "2027-01-12"}}, "note": "Sample data.", "alias": ["Sample Client 1"], "cu": {"folder": null, "list": null, "labels": []}, "stage": "active", "live": {"delivered": {"2026-11": 7, "2026-12": 6}}, "src": "contract"}, {"id": "c2", "name": "Sample Client 2", "pod": "a", "videos": 6, "start": "", "end": "", "paused": false, "verified": true, "fee": null, "per": {"edit": 0, "qc": 0}, "months": {}, "note": "Sample data.", "alias": ["Sample Client 2"], "cu": {"folder": null, "list": null, "labels": []}, "stage": "active", "live": {"delivered": {"2026-11": 5, "2026-12": 4}}, "src": "contract"}, {"id": "c3", "name": "Sample Client 3", "pod": "a", "videos": 4, "start": "", "end": "", "paused": false, "verified": false, "fee": null, "per": {}, "months": {}, "note": "Sample data.", "alias": ["Sample Client 3"], "cu": {"folder": null, "list": null, "labels": []}, "stage": "active", "live": {"delivered": {"2026-11": 3, "2026-12": 2}}, "src": "default"}, {"id": "c4", "name": "Sample Client 4", "pod": "", "videos": 4, "start": "", "end": "", "paused": false, "verified": false, "fee": null, "per": {}, "months": {}, "note": "Sample data.", "alias": ["Sample Client 4"], "cu": {"folder": null, "list": null, "labels": []}, "stage": "active", "live": {"delivered": {"2026-11": 3, "2026-12": 2}}, "src": "default"}, {"id": "c5", "name": "Sample Client 5", "pod": "", "videos": 4, "start": "", "end": "", "paused": false, "verified": false, "fee": null, "per": {}, "months": {}, "note": "Sample data.", "alias": ["Sample Client 5"], "cu": {"folder": null, "list": null, "labels": []}, "stage": "active", "live": {"delivered": {"2026-11": 3, "2026-12": 2}}, "src": "oldboard"}, {"id": "c6", "name": "Sample Client 6", "pod": "", "videos": 4, "start": "", "end": "", "paused": false, "verified": false, "fee": null, "per": {}, "months": {}, "note": "Sample data.", "alias": ["Sample Client 6"], "cu": {"folder": null, "list": null, "labels": []}, "stage": "active", "live": {"delivered": {"2026-11": 3, "2026-12": 2}}, "src": "default"}, {"id": "c7", "name": "Sample Client 7", "pod": "", "videos": 2, "start": "", "end": "", "paused": false, "verified": false, "fee": null, "per": {"ideas": 0, "concepts": 0, "scripts": 0, "thumbs": 0}, "months": {}, "note": "Sample data.", "alias": ["Sample Client 7"], "cu": {"folder": null, "list": null, "labels": []}, "stage": "active", "live": {"delivered": {"2026-11": 1, "2026-12": 0}}, "src": "default"}, {"id": "c8", "name": "Sample Client 8", "pod": "", "videos": 4, "start": "", "end": "", "paused": false, "verified": false, "fee": null, "per": {}, "months": {}, "note": "Sample data.", "alias": ["Sample Client 8"], "cu": {"folder": null, "list": null, "labels": []}, "stage": "active", "live": {"delivered": {"2026-11": 3, "2026-12": 2}}, "src": "default"}], "people": [{"id": "p1", "name": "Strategist One", "role": "ideas", "type": "ft", "perMonth": 40, "avail": 100, "start": "", "pod": "", "measured": false, "note": "Sample data.", "src": "guess", "cu": [1001]}, {"id": "p2", "name": "Concept Artist", "role": "concepts", "type": "ft", "perMonth": 50, "avail": 100, "start": "", "pod": "", "measured": false, "note": "Sample data.", "src": "call", "cu": [1002]}, {"id": "p3", "name": "Writer One", "role": "scripts", "type": "ft", "perMonth": 25, "avail": 100, "start": "", "pod": "", "measured": false, "note": "Sample data.", "src": "call", "cu": [1003], "live": {"weeks": [3, 4, 5, 4, 6, 5, 4, 5], "avg": 19.5}}, {"id": "p4", "name": "Writer Two", "role": "scripts", "type": "fl", "perMonth": 15, "avail": 100, "start": "", "pod": "", "measured": false, "note": "Sample data.", "src": "guess", "cu": [1004], "live": {"weeks": [1, 2, 2, 3, 2, 3, 2, 3], "avg": 9.7}}, {"id": "p5", "name": "Editor One", "role": "edit", "type": "ft", "perMonth": 12, "avail": 100, "start": "", "pod": "", "measured": false, "note": "Sample data.", "src": "guess", "cu": [1005], "live": {"weeks": [2, 3, 2, 3, 3, 2, 3, 2], "avg": 10.8}}, {"id": "p6", "name": "Editor Two", "role": "edit", "type": "ft", "perMonth": 12, "avail": 100, "start": "", "pod": "", "measured": false, "note": "Sample data.", "src": "guess", "cu": [1006], "live": {"weeks": [2, 2, 3, 2, 2, 3, 2, 2], "avg": 9.7}}, {"id": "p7", "name": "Editor Three", "role": "edit", "type": "fl", "perMonth": 8, "avail": 100, "start": "", "pod": "", "measured": false, "note": "Sample data.", "src": "guess", "cu": [1007], "live": {"weeks": [1, 1, 2, 1, 2, 1, 1, 2], "avg": 6.0}}, {"id": "p8", "name": "Reviewer", "role": "qc", "type": "ft", "perMonth": 60, "avail": 100, "start": "", "pod": "", "measured": false, "note": "Sample data.", "src": "call", "cu": [1008]}, {"id": "p9", "name": "Designer One", "role": "thumbs", "type": "ft", "perMonth": 45, "avail": 100, "start": "", "pod": "", "measured": false, "note": "Sample data.", "src": "call", "cu": [1009], "live": {"weeks": [7, 8, 9, 8, 10, 9, 8, 9], "avg": 36.8}}, {"id": "p10", "name": "Account Manager", "role": "accounts", "type": "ft", "perMonth": 12, "avail": 100, "start": "", "pod": "", "measured": false, "note": "Sample data.", "src": "call", "cu": [1010]}, {"id": "p11", "name": "CSM", "role": "accounts", "type": "open", "perMonth": 20, "avail": 100, "start": "", "pod": "", "measured": false, "note": "Sample data.", "src": "guess", "cu": [1011]}], "cu": {"lists": {"edit": "EDIT_LIST_ID", "scripts": "SCRIPT_LIST_ID", "thumbs": "THUMBNAIL_LIST_ID"}, "delivered": ["client feedback pending", "completed on time", "completed but delayed", "on time"], "actualDate": "ACTUAL_DELIVERY_DATE_FIELD_ID", "recDate": "RECORDING_DATE_FIELD_ID", "space": "CLIENT_SPACE_ID"}}</script>
+<script id="code">(function () {
+  'use strict';
+
+  /* ---------- state ---------- */
+  var SEED = JSON.parse(document.getElementById('state').textContent);
+  var DRAFT_KEY = 'capacity-board-draft-v2';
+  var S = JSON.parse(JSON.stringify(SEED)), dirty = false;
+  try {
+    var saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+    if (saved && saved.baseRev === SEED.rev && saved.state) { S = saved.state; dirty = true; }
+  } catch (e) {}
+
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var MON = MONTHS.map(function (m) { return m.slice(0, 3); });
+  var WPM = 52 / 12, SCALE = 1.3;
+  var ui = { month: defaultMonth(), conf: false, open: null, wn: 0, pod: 'all', msg: '', saving: false, syncing: false };
+  var artifactNs = null, mcpNs = null;
+  if (window.claude && window.claude.use) {
+    window.claude.use('artifact').then(function (ns) { artifactNs = ns; });
+    window.claude.use('mcp').then(function (ns) { mcpNs = ns; });
+  }
+
+  /* ---------- helpers ---------- */
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function mKey(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1); }
+  function dKey(d) { return mKey(d) + '-' + pad(d.getDate()); }
+  function defaultMonth() { var d = new Date(); if (d.getDate() >= 25) d = new Date(d.getFullYear(), d.getMonth() + 1, 1); return mKey(d); }
+  function shiftMonth(k, by) { var p = k.split('-'); return mKey(new Date(+p[0], +p[1] - 1 + by, 1)); }
+  function monthLabel(k) { var p = k.split('-'); return MONTHS[+p[1] - 1] + ' ' + p[0]; }
+  function parseDay(s) { var p = String(s).slice(0, 10).split('-'); return new Date(+p[0], +p[1] - 1, +p[2], 12); }
+  function monday(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
+  function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function monthEnd(m) { var p = m.split('-'); return new Date(+p[0], +p[1], 0, 12); }
+  function fmt(n) { var r = Math.round(n * 10) / 10; return r % 1 === 0 ? String(r) : r.toFixed(1); }
+  function pct(l) { return isFinite(l) ? Math.round(l * 100) + '%' : '—'; }
+  function plural(n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); }
+  function uid(p) { return p + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function podName(id) { var p = byId(S.pods, id); return p ? p.name : 'Shared'; }
+  function initials(n) { var w = String(n).trim().split(/\s+/); return ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); }
+  function shortDay(s) { var d = parseDay(s); return MON[d.getMonth()] + ' ' + d.getDate(); }
+
+  /* ---------- the model: load = work the contracts ask for / work the people can deliver ---------- */
+  function inRange(c, m) { return !c.paused && !(c.start && m < c.start) && !(c.end && m > c.end); }
+  function monthVideos(c, m) {
+    if (!inRange(c, m)) return 0;
+    var mo = c.months && c.months[m];
+    if (mo && mo.skip) return 0;
+    if (mo && mo.videos != null && mo.videos !== '') return +mo.videos;
+    return +c.videos || 0;
+  }
+  function qty(c, r) { var q = c.per && c.per[r.id]; return q == null ? 1 : +q; }
+  function demandRows(r, m, clients) {
+    var rows = [];
+    (clients || S.clients).forEach(function (c) {
+      var u = r.basis === 'client' ? (inRange(c, m) ? qty(c, r) : 0) : monthVideos(c, m) * qty(c, r);
+      if (u > 0) rows.push({ name: c.name, units: u });
+    });
+    return rows.sort(function (a, b) { return b.units - a.units; });
+  }
+  function started(p, day) { return p.type !== 'open' && (!p.start || parseDay(p.start) <= day); }
+  function supplyRows(r, day, people) {
+    var rows = [];
+    (people || S.people).forEach(function (p) {
+      if (p.role !== r.id) return;
+      var on = started(p, day);
+      rows.push({ name: p.name, units: on ? (+p.perMonth || 0) * (p.avail == null ? 100 : +p.avail) / 100 : 0, p: p, on: on });
+    });
+    return rows;
+  }
+  function sum(rows) { return rows.reduce(function (a, x) { return a + x.units; }, 0); }
+  function bufK() { return 1 - (+S.settings.buffer || 0) / 100; }
+  function band(l) { return l > 1.0001 ? 'over' : l >= S.settings.crit / 100 ? 'crit' : l >= S.settings.warn / 100 ? 'warn' : 'ok'; }
+  function extra(r, n) { n = n == null ? ui.wn : n; return n * (r.basis === 'client' ? 1 : (+S.settings.stdVideos || 4)); }
+
+  function roleMonth(r, m, n) {
+    var d = demandRows(r, m), s = supplyRows(r, monthEnd(m));
+    var base = sum(d), dem = base + extra(r, n), raw = sum(s), sup = raw * bufK();
+    var load = sup > 0 ? dem / sup : (dem > 0 ? Infinity : 0);
+    var baseLoad = sup > 0 ? base / sup : (base > 0 ? Infinity : 0);
+    var warn = S.settings.warn / 100, perHire = Math.max(.1, (+r.hireCap || 1) * bufK());
+    var hires = Math.max(0, Math.ceil((dem / warn - sup) / perHire - 1e-9));
+    return { r: r, d: d, s: s, base: base, dem: dem, raw: raw, sup: sup, load: load, baseLoad: baseLoad, band: band(load), hires: hires };
+  }
+  /* how many more standard clients fit before any role passes the limit (1 = 100%) */
+  function roomFor(m, limit) {
+    for (var n = 0; n <= 60; n++) {
+      var ok = S.roles.every(function (r) { return roleMonth(r, m, ui.wn + n + 1).load <= limit + 1e-9; });
+      if (!ok) return n;
+    }
+    return 60;
+  }
+  function pSrc(p) { return p.measured ? (p.src === 'clickup' ? ['ok', 'From ClickUp'] : ['ok', 'Confirmed']) : p.src === 'call' ? ['warn', 'Said on a call'] : p.src === 'edited' ? ['warn', 'Edited, not confirmed'] : ['crit', 'Guess']; }
+  function cSrc(c) { return c.verified ? ['ok', 'Contract checked'] : c.src === 'oldboard' ? ['warn', 'From the old board'] : c.src === 'edited' ? ['warn', 'Edited, not confirmed'] : ['crit', 'Default, not checked']; }
+  function tag(s) { return '<span class="pill ' + s[0] + '">' + s[1] + '</span>'; }
+  function hireText(x) { return x.hires + ' ' + x.r.hire + (x.hires === 1 ? '' : 's'); }
+
+  /* weeks: work lands around the recording date; without one it spreads over the month */
+  function weekStarts() { var w = monday(new Date()), out = []; for (var i = 0; i < 8; i++) out.push(addDays(w, i * 7)); return out; }
+  function weekIndex(weeks, d) { return Math.round((monday(d) - weeks[0]) / 6048e5); }
+  function mondaysIn(m) {
+    var p = m.split('-'), d = monday(new Date(+p[0], +p[1] - 1, 1, 12)), out = [];
+    if (d.getMonth() !== +p[1] - 1) d = addDays(d, 7);
+    while (mKey(d) === m) { out.push(d); d = addDays(d, 7); }
+    return out;
+  }
+  function weekLoads(r, weeks) {
+    var dem = weeks.map(function () { return 0; });
+    if (r.basis === 'client') {
+      weeks.forEach(function (w, i) { dem[i] = sum(demandRows(r, mKey(w))) + extra(r); });
+    } else {
+      var first = shiftMonth(mKey(weeks[0]), -2), months = [];
+      for (var k = 0; k < 7; k++) months.push(shiftMonth(first, k));
+      S.clients.forEach(function (c) {
+        months.forEach(function (m) {
+          var u = monthVideos(c, m) * qty(c, r); if (!u) return;
+          var mo = c.months && c.months[m];
+          if (mo && mo.rec) {
+            var spread = Math.max(1, +r.spread || 1), start = addDays(monday(parseDay(mo.rec)), (+r.offset || 0) * 7);
+            for (var j = 0; j < spread; j++) { var ix = weekIndex(weeks, addDays(start, j * 7)); if (ix >= 0 && ix < 8) dem[ix] += u / spread; }
+          } else {
+            var ms = mondaysIn(m);
+            ms.forEach(function (d) { var ix = weekIndex(weeks, d); if (ix >= 0 && ix < 8) dem[ix] += u / ms.length; });
+          }
+        });
+      });
+      dem = dem.map(function (v) { return v + extra(r) / WPM; });
+    }
+    return weeks.map(function (w, i) {
+      var sup = sum(supplyRows(r, addDays(w, 6))) * bufK();
+      if (r.basis !== 'client') sup = sup / WPM;
+      return { dem: dem[i], sup: sup, load: sup > 0 ? dem[i] / sup : (dem[i] > 0 ? Infinity : 0) };
+    });
+  }
+
+  /* ---------- rendering ---------- */
+  var app = document.getElementById('app'), dlg = document.getElementById('dlg');
+
+  function render() {
+    var keep = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
+    var m = ui.month, rows = S.roles.map(function (r) { return roleMonth(r, m); });
+    app.innerHTML = top() + overview(rows, m) + team(rows, m) + clients(m) + weeksView() + pods(m) + how() + saveBar();
+    if (keep) { var el = app.querySelector('[data-k="' + keep + '"]'); if (el) el.focus(); }
+  }
+
+  function top() {
+    var sy = S.sync && S.sync.at, old = sy ? (Date.now() - new Date(sy).getTime()) > 864e5 * 2 : true;
+    return '<header class="top"><div class="brand"><i></i><h1>Viral Bangers · Capacity</h1></div>' +
+      '<nav class="nav" aria-label="Sections"><a href="#overview">Overview</a><a href="#team">Team</a><a href="#clients">Clients</a><a href="#weeks">Next 8 weeks</a><a href="#pods">Pods</a><a href="#how">How it works</a></nav>' +
+      '<span class="sync"><i class="' + (old ? 'old' : '') + '"></i>' + (sy ? 'ClickUp numbers from ' + esc(shortDay(sy)) : 'No ClickUp numbers yet') + '</span>' +
+      '<button class="btn sm" data-act="sync"' + (ui.syncing ? ' disabled' : '') + '>' + (ui.syncing ? 'Reading ClickUp…' : 'Refresh from ClickUp') + '</button>' +
+      '<div class="month"><button class="ib" data-act="month" data-by="-1" aria-label="Previous month">‹</button><b>' + monthLabel(ui.month) + '</b><button class="ib" data-act="month" data-by="1" aria-label="Next month">›</button></div>' +
+      '<button class="ib" data-act="rules" aria-label="Rules" title="Thresholds and buffer">⚙</button></header>';
+  }
+
+  function arc(a, b, r) {
+    function pt(v) { var t = Math.PI * (1 - Math.min(Math.max(v, 0), SCALE) / SCALE); return (150 + r * Math.cos(t)).toFixed(1) + ' ' + (150 - r * Math.sin(t)).toFixed(1); }
+    return 'M' + pt(a) + ' A' + r + ' ' + r + ' 0 0 1 ' + pt(b);
+  }
+  function gauge(load) {
+    var w = S.settings.warn / 100, c = S.settings.crit / 100, v = isFinite(load) ? load : SCALE, b = band(load);
+    function seg(a, z, col) { return '<path d="' + arc(a + .006, z - .006, 120) + '" stroke="' + col + '" stroke-width="16" fill="none" opacity=".22"/>'; }
+    return '<svg viewBox="0 0 300 166" role="img" aria-label="Load ' + pct(load) + '">' +
+      seg(0, w, 'var(--ok)') + seg(w, c, 'var(--warn)') + seg(c, 1, 'var(--crit)') + seg(1, SCALE, 'var(--over)') +
+      (v > 0.01 ? '<path d="' + arc(0, v, 120) + '" stroke="var(--' + b + ')" stroke-width="16" stroke-linecap="round" fill="none"/>' : '') +
+      '<text x="30" y="164" fill="var(--text3)" font-size="11" text-anchor="middle" font-family="var(--mono)">0</text>' +
+      '<text x="270" y="164" fill="var(--text3)" font-size="11" text-anchor="middle" font-family="var(--mono)">130</text></svg>';
+  }
+
+  function overview(rows, m) {
+    var worst = rows.slice().sort(function (a, b) { return b.load - a.load; })[0];
+    var hot = rows.filter(function (x) { return x.band === 'over' || x.band === 'crit'; }), warm = rows.filter(function (x) { return x.band === 'warn'; });
+    var state = { over: 'Over capacity', crit: 'Hire now', warn: 'Start closing', ok: 'Covered' }[worst.band];
+    var room = roomFor(m, 1), comfy = roomFor(m, S.settings.warn / 100);
+    var head = hot.length ? '<mark>Hire now.</mark> ' + plural(hot.length, 'role') + (hot.length === 1 ? ' is' : ' are') + ' past ' + S.settings.crit + '%.'
+      : warm.length ? '<mark>Start closing.</mark> ' + plural(warm.length, 'role') + (warm.length === 1 ? ' is' : ' are') + ' past ' + S.settings.warn + '%.'
+      : 'You are covered. Keep candidates warm and close nobody.';
+    var needs = hot.concat(warm).filter(function (x) { return x.hires; }).sort(function (a, b) { return b.load - a.load; });
+    if (needs.length) head = '<mark>' + (hot.length ? 'Hire now.' : 'Start closing.') + '</mark> Start with ' + esc(needs[0].r.hire) + 's.';
+    var need = needs.slice(0, 3).map(function (x, i) { return '<span class="chip ' + (i ? '' : 'over') + '">' + (i + 1) + '. +' + esc(hireText(x)) + '</span>'; }).join('') +
+      (needs.length > 3 ? '<span class="chip more">then ' + (needs.length - 3) + ' more roles below</span>' : '');
+    var active = S.clients.filter(function (c) { return inRange(c, m); }), vids = active.reduce(function (a, c) { return a + monthVideos(c, m); }, 0);
+    var unchecked = S.clients.filter(function (c) { return !c.verified; }).length, guessed = S.people.filter(function (p) { return !p.measured && p.type !== 'open'; }).length;
+    var h = '<section id="overview"><div class="hero"><div class="card gauge">' + gauge(worst.load) +
+      '<div class="big c-' + worst.band + '">' + pct(worst.load) + '</div><div class="state c-' + worst.band + '">' + state + '</div>' +
+      '<div class="small t2">Tightest role: ' + esc(worst.r.name) + '</div></div>' +
+      '<div class="card answer"><div><div class="cap">' + monthLabel(m) + (ui.wn ? ' · simulating ' + plural(ui.wn, 'extra client') : '') + '</div><h2 style="margin-top:8px">' + head + '</h2>' + (need ? '<div class="need">' + need + '</div>' : '') + '</div>' +
+      '<div class="facts"><div class="fact"><span>Room to sell</span><b class="c-' + (room ? (comfy ? 'ok' : 'warn') : 'crit') + '">' + room + '</b><span>more clients before a role passes 100%' + (comfy !== room ? ' (' + comfy + ' while staying under ' + S.settings.warn + '%)' : '') + '</span></div>' +
+      '<div class="fact"><span>Clients this month</span><b>' + active.length + '</b><span>' + fmt(vids) + ' videos contracted</span></div>' +
+      '<div class="fact"><span>People delivering</span><b>' + S.people.filter(function (p) { return started(p, monthEnd(m)); }).length + '</b><span>' + plural(S.people.filter(function (p) { return p.type === 'open'; }).length, 'open seat') + '</span></div></div>' +
+      '<div class="sim">What if we sign <span class="step"><button data-act="wn" data-by="-1" aria-label="Fewer">−</button><b>' + ui.wn + '</b><button data-act="wn" data-by="1" aria-label="More">+</button></span> more clients on ' + S.settings.stdVideos + ' videos a month?' +
+      (ui.wn ? ' <button class="btn sm" data-act="wn" data-by="0">Clear</button>' : '') + '</div></div></div>';
+
+    h += '<div class="roles">';
+    rows.forEach(function (x) {
+      var w = Math.min(isFinite(x.load) ? x.load : SCALE, SCALE) / SCALE * 100, bw = Math.min(isFinite(x.baseLoad) ? x.baseLoad : SCALE, SCALE) / SCALE * 100;
+      h += '<button class="card rt' + (ui.open === x.r.id ? ' sel' : '') + '" data-act="open" data-id="' + x.r.id + '" aria-expanded="' + (ui.open === x.r.id) + '">' +
+        '<span class="n">' + esc(x.r.name) + '</span><span class="p c-' + x.band + '">' + pct(x.load) + '</span>' +
+        '<span class="bar"><i class="' + band(x.baseLoad) + '" style="width:' + bw + '%"></i>' + (ui.wn ? '<s style="left:' + bw + '%;width:' + Math.max(0, w - bw) + '%"></s>' : '') +
+        '<u style="left:' + S.settings.warn / SCALE + '%"></u><u style="left:' + 100 / SCALE + '%"></u></span>' +
+        '<span class="q mono">' + fmt(x.dem) + ' of ' + fmt(x.sup) + ' ' + esc(x.r.unit) + '</span>' +
+        '<span class="pill ' + x.band + '">' + (x.hires && x.band !== 'ok' ? '+' + esc(hireText(x)) : x.band === 'ok' ? 'Fine' : 'Tight') + '</span></button>';
+    });
+    h += '</div>';
+    var x = ui.open && rows.filter(function (y) { return y.r.id === ui.open; })[0];
+    if (x) {
+      h += '<div class="card drill"><p class="f"><b class="mono">' + fmt(x.dem) + '</b> ' + esc(x.r.unit) + ' needed ÷ <b class="mono">' + fmt(x.sup) + '</b> available (' + fmt(x.raw) + ' less the ' + S.settings.buffer + '% absence buffer) = <b class="mono c-' + x.band + '">' + pct(x.load) + '</b></p>' +
+        '<div><div class="cap">Where the work comes from</div><div class="rows">';
+      x.d.forEach(function (d) { h += '<div><span>' + esc(d.name) + '</span><span>' + fmt(d.units) + '</span></div>'; });
+      if (ui.wn) h += '<div><span>Simulated new clients</span><span>' + fmt(extra(x.r)) + '</span></div>';
+      if (!x.d.length) h += '<div><span class="t3">No client needs this role this month.</span><span></span></div>';
+      h += '</div></div><div><div class="cap">Who does it</div><div class="rows">';
+      x.s.forEach(function (s) { h += '<div><span>' + esc(s.name) + (s.p.type === 'open' ? ' <span class="pill">open seat</span>' : !s.on ? ' <span class="pill">starts ' + esc(shortDay(s.p.start)) + '</span>' : '') + '</span><span>' + fmt(s.units) + '</span></div>'; });
+      if (!x.s.length) h += '<div><span class="t3">Nobody yet.</span><span></span></div>';
+      h += '</div></div></div>';
+    }
+    var cl = S.clients.filter(function (c) { return !c.verified; }), pl = S.people.filter(function (p) { return !p.measured && p.type !== 'open'; });
+    if (cl.length || pl.length) {
+      h += '<div class="card conf"><button class="confh" data-act="conf" aria-expanded="' + !!ui.conf + '"><span class="dot"></span><b>' + (cl.length + pl.length) + ' numbers still to confirm</b>' +
+        '<span class="t2">' + [cl.length ? plural(cl.length, 'contract') : '', pl.length ? plural(pl.length, 'team capacity') .replace('capacitys', 'capacities') : ''].filter(Boolean).join(' and ') + '. The board is only as right as these.</span><span class="chev">' + (ui.conf ? 'Hide' : 'Review') + '</span></button>';
+      if (ui.conf) {
+        h += '<div class="confb"><div><div class="cap">Contracts</div>' + (cl.length ? cl.map(function (c) {
+          return '<div class="cfr"><span><b>' + esc(c.name) + '</b> ' + tag(cSrc(c)) + '</span><span class="mini"><button data-act="vid" data-id="' + c.id + '" data-by="-1" aria-label="Fewer videos">−</button><b>' + (+c.videos || 0) + '</b><button data-act="vid" data-id="' + c.id + '" data-by="1" aria-label="More videos">+</button></span><span class="t3 small">videos a month</span><button class="btn sm" data-act="okClient" data-id="' + c.id + '">Confirm</button></div>';
+        }).join('') : '<p class="t3 small">All checked.</p>') + '</div><div><div class="cap">Team capacity</div>' + (pl.length ? pl.map(function (p) {
+          var r = byId(S.roles, p.role) || {};
+          return '<div class="cfr"><span><b>' + esc(p.name) + '</b> ' + tag(pSrc(p)) + '</span><input class="cfn" type="number" min="0" data-k="p:' + p.id + ':perMonth" value="' + (+p.perMonth || 0) + '" aria-label="' + esc(p.name) + ' a month"><span class="t3 small">' + esc(r.unit || '') + ' a month</span><button class="btn sm" data-act="okPerson" data-id="' + p.id + '">Confirm</button></div>';
+        }).join('') : '<p class="t3 small">All confirmed.</p>') + '</div></div>';
+      }
+      h += '</div>';
+    }
+    return h + '</section>';
+  }
+
+  function spark(weeks) {
+    var max = Math.max.apply(null, weeks.concat([1]));
+    return '<span class="spark" title="Delivered per week, last ' + weeks.length + ' weeks: ' + weeks.join(', ') + '">' + weeks.map(function (v) { return '<i style="height:' + Math.round(v / max * 100) + '%"></i>'; }).join('') + '</span>';
+  }
+  function team(rows, m) {
+    var h = '<section id="team"><div class="sh"><div><h2>Team</h2><p>Each card is one person and what they can deliver in a month. Type a new number to change it. The small bars are what ClickUp says they actually delivered.</p></div>' +
+      '<button class="btn" data-act="addRole">Add a role</button></div>';
+    rows.forEach(function (x) {
+      var r = x.r;
+      h += '<div class="rg" id="role-' + r.id + '"><div class="rgh"><h3>' + esc(r.name) + '</h3><span class="pill ' + x.band + ' mono">' + pct(x.load) + '</span>' +
+        '<span class="sum mono">' + fmt(x.raw) + ' ' + esc(r.unit) + ' a month</span><span class="sp"></span><button class="btn sm" data-act="editRole" data-id="' + r.id + '">Role rules</button></div><div class="people">';
+      x.s.forEach(function (s) {
+        var p = s.p, k = 'p:' + p.id + ':', open = p.type === 'open', av = p.avail == null ? 100 : +p.avail, lv = p.live || {};
+        h += '<div class="card pc' + (open ? ' open' : !s.on || av === 0 ? ' off' : '') + '"><div class="pch"><span class="av">' + (open ? '+' : esc(initials(p.name))) + '</span>' +
+          '<span class="nm"><b>' + esc(p.name) + '</b><span>' + (open ? 'Open seat' : p.type === 'ft' ? 'Full time' : 'Freelance') + ' · ' + esc(podName(p.pod)) + '</span></span>' +
+          '<button class="ib" data-act="editPerson" data-id="' + p.id + '" aria-label="Edit ' + esc(p.name) + '">⋯</button></div>' +
+          '<div class="capline"><input class="capnum" type="number" min="0" id="' + k + 'cap" data-k="' + k + 'perMonth" value="' + (+p.perMonth || 0) + '" aria-label="' + esc(r.unit) + ' a month">' +
+          '<span class="u">' + esc(r.unit) + '<br>a month</span>' + (open ? '' : tag(pSrc(p))) + '</div>';
+        if (open) {
+          h += '<div class="pcf"><label class="small t2" for="' + k + 'st">Planned start</label><input type="date" id="' + k + 'st" data-k="' + k + 'start" value="' + esc(p.start || '') + '"></div>' +
+            '<div class="pcf"><span class="small t3">Counts for nothing until hired.</span><button class="btn sm soft" data-act="hired" data-id="' + p.id + '">Mark as hired</button></div>';
+        } else {
+          h += '<div class="meas">' + (lv.weeks && lv.weeks.length ? spark(lv.weeks) + '<span>delivered about <b class="mono" style="color:var(--text)">' + fmt(lv.avg) + '</b> a month</span>' +
+            (Math.round(lv.avg) !== +p.perMonth ? '<button class="btn sm" data-act="useLive" data-id="' + p.id + '" title="Set capacity to the delivered number">Use</button>' : '<span></span>')
+            : '<span class="t3">' + esc(p.note || 'No delivery history in ClickUp yet.') + '</span>') + '</div>' +
+            '<div class="pcf"><span class="seg" role="group" aria-label="Availability">' + [100, 50, 0].map(function (v) {
+              return '<button class="' + (av === v ? 'on' : '') + '" data-act="avail" data-id="' + p.id + '" data-v="' + v + '" aria-pressed="' + (av === v) + '">' + (v === 0 ? 'Off' : v === 50 ? 'Half' : 'Full') + '</button>';
+            }).join('') + '</span>' + (!s.on ? '<span class="pill info">Starts ' + esc(shortDay(p.start)) + '</span>' : av !== 100 && av !== 50 && av !== 0 ? '<span class="pill">' + av + '% available</span>' : '') + '</div>';
+        }
+        h += '</div>';
+      });
+      h += '<button class="addc" data-act="addPerson" data-id="' + r.id + '">+ Add a person or open seat</button></div></div>';
+    });
+    return h + '</section>';
+  }
+
+  function clients(m) {
+    var vroles = S.roles.filter(function (r) { return r.basis !== 'client'; }), total = 0, skipped = [];
+    var list = S.clients.filter(function (c) { return ui.pod === 'all' || (ui.pod === '' ? !byId(S.pods, c.pod) : c.pod === ui.pod); });
+    var h = '<section id="clients"><div class="sh"><div><h2>Clients</h2><p>What each contract asks for. Change the videos a month, strike out what a contract does not include, and set when they record. A client who is not recording frees the team for that month.</p></div>' +
+      '<button class="btn pri" data-act="addClient">Add a client</button></div><div class="filters" style="margin-bottom:12px">' +
+      [['all', 'All']].concat(S.pods.map(function (p) { return [p.id, p.name]; })).concat([['', 'No pod']]).map(function (f) {
+        return '<button class="chipb' + (ui.pod === f[0] ? ' on' : '') + '" data-act="pod" data-id="' + f[0] + '">' + esc(f[1]) + '</button>';
+      }).join('') + '</div><div class="card cl"><div class="cr head cap"><span>Client</span><span>Videos a month</span><span>We deliver</span><span>' + monthLabel(m) + '</span><span>Progress</span><span></span></div>';
+    list.forEach(function (c) {
+      var mo = (c.months && c.months[m]) || {}, live = inRange(c, m), v = monthVideos(c, m), k = 'c:' + c.id + ':', lv = c.live || {};
+      total += v; if (live && mo.skip) skipped.push(c);
+      var done = lv.delivered && lv.delivered[m];
+      h += '<div class="cr' + (live && !mo.skip ? '' : ' dim') + '"><span class="nm"><b>' + esc(c.name) + '</b><span>' + esc(podName(c.pod)) +
+        (c.paused ? ' · paused' : !live ? ' · not active this month' : '') + '</span>' + tag(cSrc(c)) + '</span>' +
+        '<span class="mini"><button data-act="vid" data-id="' + c.id + '" data-by="-1" aria-label="Fewer videos">−</button><b>' + (+c.videos || 0) + '</b><button data-act="vid" data-id="' + c.id + '" data-by="1" aria-label="More videos">+</button></span><span>';
+      vroles.forEach(function (r) {
+        var q = qty(c, r);
+        h += '<button class="tg' + (q > 0 ? ' on' : '') + '" data-act="per" data-id="' + c.id + '" data-role="' + r.id + '" aria-pressed="' + (q > 0) + '" title="' + esc(r.name) + (q > 0 ? ': included' : ': not in this contract') + '">' + esc(r.short || r.name) + (q > 0 && q !== 1 ? ' ×' + q : '') + '</button>';
+      });
+      h += '</span><span class="keep" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><label class="sw"><input type="checkbox" id="' + k + 'on" data-k="' + k + 'skip"' + (mo.skip ? '' : ' checked') + (live ? '' : ' disabled') + '>' + (mo.skip ? 'Not recording' : 'Recording') + '</label>' +
+        (live && !mo.skip ? '<input type="date" id="' + k + 'rec" data-k="' + k + 'rec" value="' + esc(mo.rec || '') + '" aria-label="Recording date">' : '') + '</span>' +
+        '<span class="prog mono">' + (done != null ? fmt(done) + ' of ' + fmt(v) + ' delivered<span class="bar"><i style="width:' + (v ? Math.min(100, done / v * 100) : 0) + '%"></i></span>' : fmt(v) + ' due') + '</span>' +
+        '<button class="ib keep" data-act="editClient" data-id="' + c.id + '" aria-label="Edit ' + esc(c.name) + '">⋯</button></div>';
+    });
+    if (!list.length) h += '<div class="cr"><span class="t3">No clients here yet.</span></div>';
+    var foot = '<b style="color:var(--text)" class="mono">' + plural(list.filter(function (c) { return inRange(c, m); }).length, 'client') + ' · ' + fmt(total) + ' videos in ' + monthLabel(m) + '</b>';
+    if (skipped.length) {
+      var freed = vroles.map(function (r) { var u = skipped.reduce(function (a, c) { return a + (+c.videos || 0) * qty(c, r); }, 0); return u ? fmt(u) + ' ' + r.unit : ''; }).filter(Boolean).join(', ');
+      var fees = skipped.reduce(function (a, c) { return a + (+c.fee || 0); }, 0);
+      foot += '<span>Not recording: ' + esc(skipped.map(function (c) { return c.name; }).join(', ')) + '. Frees ' + esc(freed) + '.' + (fees ? ' Fees tied to them: $' + fees.toLocaleString('en-US') + '.' : '') + '</span>';
+    }
+    return h + '<div class="foot">' + foot + '</div></div></section>';
+  }
+
+  function weeksView() {
+    var weeks = weekStarts(), any = S.clients.some(function (c) { return Object.keys(c.months || {}).some(function (k) { return c.months[k].rec; }); });
+    var h = '<section id="weeks"><div class="sh"><div><h2>Next 8 weeks</h2><p>When the work lands. Scripts start before the recording, edits after it, so moving a recording date moves the load.' +
+      (any ? '' : ' No recording dates are set yet, so each month is spread evenly.') + '</p></div></div><div class="card scroll" style="padding:14px"><table><thead><tr><th>Role</th>';
+    weeks.forEach(function (w) { h += '<th>' + MON[w.getMonth()] + ' ' + w.getDate() + '</th>'; });
+    h += '</tr></thead><tbody>';
+    S.roles.forEach(function (r) {
+      h += '<tr><td>' + esc(r.name) + '</td>';
+      weekLoads(r, weeks).forEach(function (c) { h += '<td class="hc ' + (c.dem > 0 ? band(c.load) : '') + '" title="' + fmt(c.dem) + ' of ' + fmt(c.sup) + ' ' + esc(r.unit) + '">' + (c.dem > 0 ? pct(c.load) : '·') + '</td>'; });
+      h += '</tr>';
+    });
+    return h + '</tbody></table></div></section>';
+  }
+
+  function how() {
+    var w = S.settings.warn, c = S.settings.crit;
+    return '<section id="how"><div class="sh"><div><h2>How this works</h2><p>One page that tells us when to hire and how many more clients we can take.</p></div></div>' +
+      '<div class="howg"><div class="card hw"><div class="cap">The idea</div><h3>Work the clients need ÷ work the team can do</h3><p>Every client asks for a number of videos a month. Every person can deliver a number a month. The board divides one by the other, for each role, and keeps ' + S.settings.buffer + '% back for sick days and holidays.</p></div>' +
+      '<div class="card hw"><div class="cap">The lights</div><div class="lg"><span class="pill ok">Under ' + w + '%</span><span>Covered. Keep candidates warm, close nobody.</span></div><div class="lg"><span class="pill warn">' + w + '% or more</span><span>Start closing freelancers and hires.</span></div><div class="lg"><span class="pill crit">' + c + '% or more</span><span>Hire now.</span></div><div class="lg"><span class="pill over">Over 100%</span><span>We sold more than we can deliver. Work will be late.</span></div></div>' +
+      '<div class="card hw"><div class="cap">Where a number comes from</div><div class="lg"><span class="pill ok">Contract checked</span><span>Read from the signed agreement.</span></div><div class="lg"><span class="pill ok">From ClickUp</span><span>What the person really delivered in the last 8 weeks.</span></div><div class="lg"><span class="pill warn">Said on a call</span><span>Someone stated it. Nobody measured it.</span></div><div class="lg"><span class="pill crit">Guess</span><span>A placeholder. Confirm or change it.</span></div></div>' +
+      '<div class="card hw"><div class="cap">Who keeps it right</div><ol><li><b>Client success</b> keeps each client\'s videos a month, what the contract includes and the recording date.</li><li><b>Each lead</b> confirms what their people can deliver. Use the bars from ClickUp as the reality check.</li><li><b>Hiring</b> reads the lights and the "hire first" list.</li><li><b>Every Monday</b> one person presses Refresh from ClickUp, then Save for the team.</li></ol></div>' +
+      '<div class="card hw"><div class="cap">Changing things</div><ol><li>Type over any big number on a person\'s card.</li><li>Use + and − on a client, or tap a deliverable to strike it out.</li><li>Turn Recording off when a client skips a month. The team is freed for that month.</li><li>Nothing is shared until you press Save for the team.</li></ol></div>' +
+      '<div class="card hw"><div class="cap">Selling</div><h3>Room to sell</h3><p>The number at the top says how many more standard clients fit before any role passes 100%. Use "What if we sign" before a sales call to see which role breaks first.</p></div></div></section>';
+  }
+
+  function pods(m) {
+    var end = monthEnd(m), overflow = {};
+    var h = '<section id="pods"><div class="sh"><div><h2>Pods</h2><p>A pod is a group of clients with people assigned only to them. What a pod cannot cover falls on the shared team and the freelance bench.</p></div>' +
+      '<button class="btn" data-act="addPod">Add a pod</button></div><div class="pods">';
+    S.pods.forEach(function (pod) {
+      var cs = S.clients.filter(function (c) { return c.pod === pod.id && inRange(c, m); }), ps = S.people.filter(function (p) { return p.pod === pod.id; });
+      h += '<div class="card pod"><input class="title" type="text" id="pod-' + pod.id + '" data-k="pod:' + pod.id + ':name" value="' + esc(pod.name) + '" aria-label="Pod name">' +
+        '<p class="small t2" style="margin-top:8px">' + plural(cs.length, 'client') + ' · ' + fmt(cs.reduce(function (a, c) { return a + monthVideos(c, m); }, 0)) + ' videos<br><span class="t3">' + esc(cs.map(function (c) { return c.name; }).join(', ') || 'No clients yet') + '</span></p><div class="rows">';
+      S.roles.forEach(function (r) {
+        var dem = sum(demandRows(r, m, cs)), sup = sum(supplyRows(r, end, ps)) * bufK();
+        var names = ps.filter(function (p) { return p.role === r.id; }).map(function (p) { return p.name; }).join(', ');
+        overflow[r.id] = (overflow[r.id] || 0) + Math.max(0, dem - sup);
+        h += '<div><span>' + esc(r.name) + (names ? ' <span class="t3">' + esc(names) + '</span>' : '') + '</span><span>' +
+          (sup > 0 ? '<span class="pill ' + band(dem / sup) + '">' + fmt(dem) + ' of ' + fmt(sup) + '</span>' : dem > 0 ? fmt(dem) + ' to shared' : '·') + '</span></div>';
+      });
+      h += '</div><button class="btn sm bad" style="margin-top:14px" data-act="delPod" data-id="' + pod.id + '">' + (ui.arm === 'pod' + pod.id ? 'Click again to remove' : 'Remove pod') + '</button></div>';
+    });
+    var shared = S.people.filter(function (p) { return !byId(S.pods, p.pod); }), loose = S.clients.filter(function (c) { return !byId(S.pods, c.pod) && inRange(c, m); });
+    h += '<div class="card pod"><h3 style="font-size:18px;font-weight:700">Shared team and bench</h3><p class="small t2" style="margin-top:8px">Covers what the pods cannot, plus ' + plural(loose.length, 'client') + ' in no pod.</p><div class="rows">';
+    S.roles.forEach(function (r) {
+      var dem = (overflow[r.id] || 0) + sum(demandRows(r, m, loose)) + extra(r), sup = sum(supplyRows(r, end, shared)) * bufK();
+      h += '<div><span>' + esc(r.name) + '</span><span><span class="pill ' + (sup > 0 ? band(dem / sup) : dem > 0 ? 'over' : '') + '">' + fmt(dem) + ' of ' + fmt(sup) + '</span></span></div>';
+    });
+    return h + '</div></div></div></section>';
+  }
+
+  function saveBar() {
+    if (!dirty && !ui.msg) return '';
+    return '<div class="savebar" role="status">' + (dirty ? '<span class="dot"></span>' : '') + '<span>' + esc(ui.msg || 'Changes are only on your device.') + '</span>' +
+      (dirty ? '<button class="btn sm" data-act="discard">Discard</button><button class="btn sm pri" data-act="save"' + (ui.saving ? ' disabled' : '') + '>' + (ui.saving ? 'Saving…' : 'Save for the team') + '</button>'
+        : '<button class="btn sm" data-act="dismiss">OK</button>') + '</div>';
+  }
+
+  /* ---------- editing ---------- */
+  function commit() {
+    dirty = true; ui.msg = '';
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ baseRev: SEED.rev, state: S })); } catch (e) {}
+    render();
+  }
+  function monthOf(c) { c.months = c.months || {}; return (c.months[ui.month] = c.months[ui.month] || {}); }
+  function setField(key, el) {
+    var p = key.split(':'), val = el.type === 'checkbox' ? el.checked : el.value;
+    if (p[0] === 'pod') { byId(S.pods, p[1]).name = val || 'Pod'; return commit(); }
+    if (p[0] === 'c') {
+      var c = byId(S.clients, p[1]); if (!c) return;
+      if (p[2] === 'skip') monthOf(c).skip = !val; else if (p[2] === 'rec') monthOf(c).rec = val;
+      return commit();
+    }
+    if (p[0] === 'p') {
+      var q = byId(S.people, p[1]); if (!q) return;
+      if (p[2] === 'perMonth') { q.perMonth = Math.max(0, +val || 0); q.measured = false; q.src = 'edited'; } else q[p[2]] = val;
+      return commit();
+    }
+  }
+  app.addEventListener('change', function (e) { var el = e.target, key = el.dataset && el.dataset.k; if (key) setTimeout(function () { setField(key, el); }, 0); });
+  app.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href^="#"]');
+    if (a) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (t) { e.preventDefault(); t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var act = b.dataset.act, id = b.dataset.id, c, p;
+    if (act === 'month') { ui.month = shiftMonth(ui.month, +b.dataset.by); return render(); }
+    if (act === 'conf') { ui.conf = !ui.conf; return render(); }
+    if (act === 'okClient') { c = byId(S.clients, id); c.verified = true; c.src = 'contract'; return commit(); }
+    if (act === 'okPerson') { p = byId(S.people, id); p.measured = true; p.src = 'confirmed'; return commit(); }
+    if (act === 'open') { ui.open = ui.open === id ? null : id; return render(); }
+    if (act === 'wn') { ui.wn = +b.dataset.by === 0 ? 0 : Math.max(0, ui.wn + +b.dataset.by); return render(); }
+    if (act === 'pod') { ui.pod = id; return render(); }
+    if (act === 'dismiss') { ui.msg = ''; return render(); }
+    if (act === 'vid') { c = byId(S.clients, id); c.videos = Math.max(0, (+c.videos || 0) + +b.dataset.by); if (!c.verified) c.src = 'edited'; return commit(); }
+    if (act === 'per') { c = byId(S.clients, id); c.per = c.per || {}; c.per[b.dataset.role] = qty(c, { id: b.dataset.role }) > 0 ? 0 : 1; return commit(); }
+    if (act === 'avail') { byId(S.people, id).avail = +b.dataset.v; return commit(); }
+    if (act === 'useLive') { p = byId(S.people, id); p.perMonth = Math.round(p.live.avg); p.measured = true; p.src = 'clickup'; return commit(); }
+    if (act === 'hired') { p = byId(S.people, id); p.type = 'fl'; if (!p.start) p.start = dKey(new Date()); return personDialog(p); }
+    if (act === 'addPerson') return personDialog(null, id);
+    if (act === 'editPerson') return personDialog(byId(S.people, id));
+    if (act === 'addPod') { S.pods.push({ id: uid('pod'), name: 'New pod' }); return commit(); }
+    if (act === 'delPod') { if (ui.arm !== 'pod' + id) { ui.arm = 'pod' + id; return render(); } S.pods = S.pods.filter(function (x) { return x.id !== id; }); ui.arm = null; return commit(); }
+    if (act === 'addClient') return clientDialog(null);
+    if (act === 'editClient') return clientDialog(byId(S.clients, id));
+    if (act === 'addRole') return roleDialog(null);
+    if (act === 'editRole') return roleDialog(byId(S.roles, id));
+    if (act === 'rules') return rulesDialog();
+    if (act === 'discard') { try { localStorage.removeItem(DRAFT_KEY); } catch (err) {} S = JSON.parse(JSON.stringify(SEED)); dirty = false; ui.msg = ''; ui.wn = 0; return render(); }
+    if (act === 'save') return save();
+    if (act === 'sync') return sync();
+  });
+
+  function field(label, id, value, type, attrs, cls) {
+    return '<label class="' + (cls || '') + '">' + label + '<input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(value == null ? '' : value) + '" ' + (attrs || '') + '></label>';
+  }
+  function pick(label, id, options, sel) {
+    return '<label>' + label + '<select id="' + id + '">' + options.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(sel) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+  }
+  function val(id) { return dlg.querySelector('#' + id).value; }
+  function openDialog(title, body, okLabel, onOk, delLabel, onDelete) {
+    dlg.innerHTML = '<form class="dlg" method="dialog"><h3 style="font-size:20px;font-weight:700">' + esc(title) + '</h3><div class="grid">' + body + '</div><div class="acts">' +
+      (delLabel ? '<button type="button" class="btn bad" id="d-del">' + esc(delLabel) + '</button>' : '<span></span>') +
+      '<span style="display:flex;gap:8px"><button type="button" class="btn" id="d-cancel">Cancel</button><button class="btn pri" id="d-ok">' + esc(okLabel) + '</button></span></div></form>';
+    var del = dlg.querySelector('#d-del'), armed = false;
+    dlg.querySelector('#d-cancel').onclick = function () { dlg.close(); render(); };
+    dlg.querySelector('form').onsubmit = function (e) { e.preventDefault(); onOk(); dlg.close(); commit(); };
+    if (del) del.onclick = function () { if (!armed) { armed = true; del.textContent = 'Click again to confirm'; return; } onDelete(); dlg.close(); commit(); };
+    dlg.showModal();
+  }
+
+  function personDialog(p, roleId) {
+    var isNew = !p;
+    p = p || { id: uid('p'), name: '', role: roleId, type: 'open', perMonth: +byId(S.roles, roleId).hireCap || 0, avail: 100, start: '', pod: '', note: '', measured: false };
+    var r = byId(S.roles, p.role) || S.roles[0];
+    openDialog(isNew ? 'Add to ' + r.name : p.name,
+      field('Name', 'd-name', p.name, 'text', 'required placeholder="Name, or the seat you are hiring for"', 'full') +
+      pick('Role', 'd-role', S.roles.map(function (x) { return [x.id, x.name]; }), p.role) +
+      pick('Type', 'd-type', [['ft', 'Full time'], ['fl', 'Freelance'], ['open', 'Open seat (hiring)']], p.type) +
+      field('Delivers a month (' + esc(r.unit) + ')', 'd-cap', p.perMonth, 'number', 'min="0"') +
+      field('Available % of the time', 'd-av', p.avail == null ? 100 : p.avail, 'number', 'min="0" max="100"') +
+      field('Start date (blank = already here)', 'd-start', p.start, 'date') +
+      pick('Pod', 'd-pod', [['', 'Shared']].concat(S.pods.map(function (x) { return [x.id, x.name]; })), p.pod) +
+      field('How we know this number', 'd-note', p.note, 'text', 'placeholder="e.g. 38 min of review per video, measured Dec 28"', 'full') +
+      '<label class="full sw" style="flex-direction:row"><input type="checkbox" id="d-meas"' + (p.measured ? ' checked' : '') + '>This number is measured, not an estimate</label>',
+      isNew ? 'Add' : 'Done', function () {
+        p.name = val('d-name').trim() || 'New person'; p.role = val('d-role'); p.type = val('d-type'); p.perMonth = Math.max(0, +val('d-cap') || 0);
+        p.avail = Math.min(100, Math.max(0, +val('d-av') || 0)); p.start = val('d-start'); p.pod = val('d-pod'); p.note = val('d-note'); p.measured = dlg.querySelector('#d-meas').checked;
+        if (isNew) S.people.push(p);
+      }, isNew ? null : 'Remove from the board', function () { S.people = S.people.filter(function (x) { return x.id !== p.id; }); });
+  }
+
+  function clientDialog(c) {
+    var isNew = !c, m = ui.month;
+    c = c || { id: uid('c'), name: '', pod: '', videos: +S.settings.stdVideos || 4, start: m, end: '', paused: false, verified: false, fee: null, per: {}, months: {}, note: '' };
+    var mo = (c.months && c.months[m]) || {};
+    var body = field('Client name', 'd-name', c.name, 'text', 'required', 'full') +
+      field('Videos a month in the contract', 'd-videos', c.videos, 'number', 'min="0"') +
+      pick('Pod', 'd-pod', [['', 'Shared']].concat(S.pods.map(function (x) { return [x.id, x.name]; })), c.pod) +
+      field('First month (blank = already active)', 'd-start', c.start, 'month') + field('Last month (blank = ongoing)', 'd-end', c.end, 'month') +
+      field('Videos in ' + monthLabel(m) + ' only (blank = contract)', 'd-mv', mo.videos == null ? '' : mo.videos, 'number', 'min="0"') +
+      field('Monthly fee in $ (optional)', 'd-fee', c.fee, 'number', 'min="0"') +
+      pick('Status', 'd-paused', [['', 'Active'], ['1', 'Paused']], c.paused ? '1' : '') +
+      pick('Contract', 'd-ver', [['', 'Not checked yet'], ['1', 'Checked against the signed agreement']], c.verified ? '1' : '') +
+      '<p class="full small t2">How many of each we owe per video. 0 means the contract does not include it.</p>';
+    S.roles.forEach(function (r) { body += field(esc(r.name) + (r.basis === 'client' ? ' (per client)' : ' (per video)'), 'd-per-' + r.id, qty(c, r), 'number', 'min="0" step="0.5"'); });
+    body += field('Note', 'd-note', c.note, 'text', '', 'full');
+    openDialog(isNew ? 'Add a client' : c.name, body, isNew ? 'Add client' : 'Done', function () {
+      c.name = val('d-name').trim() || 'New client'; c.videos = Math.max(0, +val('d-videos') || 0); c.pod = val('d-pod'); c.start = val('d-start'); c.end = val('d-end');
+      c.fee = val('d-fee') === '' ? null : +val('d-fee'); c.paused = !!val('d-paused'); c.verified = !!val('d-ver'); c.note = val('d-note');
+      c.months = c.months || {}; var x = (c.months[m] = c.months[m] || {}); x.videos = val('d-mv') === '' ? null : Math.max(0, +val('d-mv') || 0);
+      c.per = {}; S.roles.forEach(function (r) { var q = +val('d-per-' + r.id); if (q !== 1) c.per[r.id] = Math.max(0, q || 0); });
+      if (isNew) S.clients.push(c);
+    }, isNew ? null : 'Remove client', function () { S.clients = S.clients.filter(function (x) { return x.id !== c.id; }); });
+  }
+
+  function roleDialog(r) {
+    var isNew = !r;
+    r = r || { id: uid('r'), name: '', short: '', unit: 'units', basis: 'video', offset: 0, spread: 1, hireCap: 10, hire: 'hire' };
+    openDialog(isNew ? 'Add a role' : r.name + ' rules',
+      field('Role name', 'd-name', r.name, 'text', 'required') + field('Short name', 'd-short', r.short) +
+      field('What it produces (plural)', 'd-unit', r.unit) + pick('Counted', 'd-basis', [['video', 'Per video'], ['client', 'Per client']], r.basis) +
+      field('Starts, in weeks from the recording (−2 = two weeks before)', 'd-offset', r.offset, 'number', 'step="1"') + field('Spread over this many weeks', 'd-spread', r.spread, 'number', 'min="1" step="1"') +
+      field('What we call a new hire', 'd-hire', r.hire) + field('What one new hire delivers a month', 'd-cap', r.hireCap, 'number', 'min="1"'),
+      isNew ? 'Add role' : 'Done', function () {
+        r.name = val('d-name').trim() || 'New role'; r.short = val('d-short').trim() || r.name; r.unit = val('d-unit').trim() || 'units'; r.basis = val('d-basis');
+        r.offset = Math.round(+val('d-offset') || 0); r.spread = Math.max(1, Math.round(+val('d-spread') || 1)); r.hire = val('d-hire').trim() || 'hire'; r.hireCap = Math.max(1, +val('d-cap') || 1);
+        if (isNew) S.roles.push(r);
+      }, isNew ? null : 'Remove role and its people', function () { S.roles = S.roles.filter(function (x) { return x.id !== r.id; }); S.people = S.people.filter(function (p) { return p.role !== r.id; }); });
+  }
+
+  function rulesDialog() {
+    var s = S.settings;
+    openDialog('Rules', field('Start closing freelancers at %', 'd-warn', s.warn, 'number', 'min="1"') + field('Hire now at %', 'd-crit', s.crit, 'number', 'min="1"') +
+      field('Absence buffer % (sick days, holidays, rework)', 'd-buf', s.buffer, 'number', 'min="0" max="90"') + field('A standard new client is this many videos a month', 'd-std', s.stdVideos, 'number', 'min="1"') +
+      '<p class="full small t2">Load = work the contracts ask for ÷ what the people on the role deliver in a month, less the buffer. New hires count from their start date. Open seats count for nothing.</p>',
+      'Done', function () { s.warn = Math.max(1, +val('d-warn') || 80); s.crit = Math.max(s.warn, +val('d-crit') || 90); s.buffer = Math.min(90, Math.max(0, +val('d-buf') || 0)); s.stdVideos = Math.max(1, +val('d-std') || 4); });
+  }
+
+  /*SYNC*/
+  /* ---------- ClickUp refresh: reads what was delivered and the recording dates. It never writes to ClickUp. ---------- */
+  function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function mondayOf(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+  function cuParse(res) {
+    var cand = [];
+    if (res && res.payload != null) cand.push(res.payload);
+    ((res && res.content) || []).forEach(function (b) { if (b && typeof b.text === 'string') cand.push(b.text); });
+    for (var i = 0; i < cand.length; i++) {
+      var v = cand[i];
+      if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = null; } }
+      if (v && typeof v === 'object') return v;
+    }
+    throw new Error('ClickUp sent an answer this board could not read.');
+  }
+  function cuTasks(input, page, acc) {
+    page = page || 0; acc = acc || [];
+    var q = JSON.parse(JSON.stringify(input)); q.page = page;
+    return mcpNs.callTool('ClickUp', 'clickup_filter_tasks', q).then(function (res) {
+      var o = cuParse(res); acc = acc.concat(o.tasks || []);
+      return o.has_more && page < 9 ? cuTasks(input, o.next_page != null ? o.next_page : page + 1, acc) : acc;
+    });
+  }
+  function sync() {
+    var cu = S.cu;
+    if (!mcpNs || !cu) { ui.msg = 'The ClickUp refresh only works when you open this board in Claude with ClickUp connected.'; return render(); }
+    ui.syncing = true; ui.msg = ''; render();
+    var N = 10, SHOW = 8, thisMon = mondayOf(new Date()), mons = [];
+    for (var i = N; i >= 1; i--) mons.push(addDays(thisMon, -7 * i));
+    var first = mons[0], last = addDays(thisMon, -1);
+    var done = {}; (cu.delivered || []).forEach(function (s) { done[String(s).toLowerCase()] = 1; });
+    function isDone(t) { return done[String(t.status || '').toLowerCase()] === 1; }
+    function weekIdx(day) { var k = Math.floor((mondayOf(day) - first) / 6048e5 + .01); return k >= 0 && k < N ? k : -1; }
+    var editCalls = mons.map(function (mon) {
+      return cuTasks({ list_ids: [cu.lists.edit], include_closed: true, fields: ['status', 'assignees'],
+        custom_fields: [{ field_id: cu.actualDate, operator: 'RANGE', value: JSON.stringify([ymd(mon) + ' 00:00', ymd(addDays(mon, 6)) + ' 23:59']) }] });
+    });
+    function byDue(list) { return cuTasks({ list_ids: [list], include_closed: true, fields: ['status', 'assignees', 'due_date'], due_date_from: ymd(first), due_date_to: ymd(last) }); }
+    var recCall = cuTasks({ space_ids: [cu.space], fields: ['list'],
+      custom_fields: [{ field_id: cu.recDate, operator: 'RANGE', value: JSON.stringify([ymd(new Date()) + ' 00:00', ymd(addDays(new Date(), 90)) + ' 23:59']) }] })
+      .then(function (ts) {
+        return Promise.all(ts.slice(0, 40).map(function (t) {
+          return mcpNs.callTool('ClickUp', 'clickup_get_task', { task_id: t.id, include: ['custom_fields'] }).then(function (res) {
+            var o = cuParse(res), f = (o.custom_fields || (o.task && o.task.custom_fields) || []).filter(function (x) { return x && x.id === cu.recDate; })[0];
+            var v = f && f.value, d = v == null ? null : /^\d{11,}$/.test(String(v)) ? new Date(+v) : new Date(v);
+            return d && !isNaN(d) ? { list: t.list && String(t.list.id), day: ymd(d) } : null;
+          }).catch(function () { return null; });
+        }));
+      });
+    Promise.all([Promise.all(editCalls), byDue(cu.lists.scripts), byDue(cu.lists.thumbs), recCall]).then(function (r) {
+      var perRole = { edit: {}, scripts: {}, thumbs: {} }, clientMonth = {};
+      function add(role, t, k) {
+        (t.assignees || []).forEach(function (a) { var w = perRole[role][a.id] = perRole[role][a.id] || new Array(N).fill(0); w[k]++; });
+      }
+      r[0].forEach(function (tasks, k) {
+        tasks.forEach(function (t) {
+          if (!isDone(t) || /^\s*(CLIPS|ADS|SALES ASSET|VSL)\b/i.test(t.name || '')) return;
+          add('edit', t, k);
+          var nm = String(t.name || ''), tail = nm.slice(nm.lastIndexOf(' - ') + 1).toLowerCase(), mk = mKey(addDays(mons[k], 3));
+          var c = S.clients.filter(function (c) { return (c.alias || [c.name]).some(function (a) { return tail.indexOf(String(a).toLowerCase()) >= 0; }); })[0];
+          if (c) { clientMonth[c.id] = clientMonth[c.id] || {}; clientMonth[c.id][mk] = (clientMonth[c.id][mk] || 0) + 1; }
+        });
+      });
+      [['scripts', r[1]], ['thumbs', r[2]]].forEach(function (x) {
+        x[1].forEach(function (t) {
+          if (!isDone(t) || !t.due_date) return;
+          if (x[0] === 'thumbs' && /^\s*SKETCH|banner/i.test(t.name || '')) return;
+          var k = weekIdx(new Date(+t.due_date)); if (k >= 0) add(x[0], t, k);
+        });
+      });
+      var touched = 0;
+      S.people.forEach(function (p) {
+        if (!p.cu || !p.cu.length || !perRole[p.role]) return;
+        var w = new Array(N).fill(0);
+        p.cu.forEach(function (id) { (perRole[p.role][id] || []).forEach(function (v, k) { w[k] += v; }); });
+        w = w.slice(N - SHOW);
+        p.live = { weeks: w, avg: Math.round(w.reduce(function (a, b) { return a + b; }, 0) / SHOW * 4.33 * 10) / 10 }; touched++;
+      });
+      var months = {}; mons.forEach(function (mon) { months[mKey(addDays(mon, 3))] = 1; });
+      var firstMonth = Object.keys(months).sort()[0];
+      S.clients.forEach(function (c) {
+        c.live = c.live || {}; c.live.delivered = c.live.delivered || {};
+        Object.keys(months).forEach(function (mk) { if (mk !== firstMonth) c.live.delivered[mk] = (clientMonth[c.id] || {})[mk] || 0; });
+      });
+      var recs = 0;
+      (r[3] || []).forEach(function (x) {
+        if (!x) return;
+        var c = S.clients.filter(function (c) { return c.cu && c.cu.list && String(c.cu.list) === x.list; })[0]; if (!c) return;
+        var mk = x.day.slice(0, 7); c.months = c.months || {}; var mo = c.months[mk] = c.months[mk] || {};
+        if (!mo.rec || x.day < mo.rec || mo.recFrom === 'clickup') { mo.rec = x.day; mo.recFrom = 'clickup'; recs++; }
+      });
+      S.sync = { at: ymd(new Date()), weeks: mons.slice(N - SHOW).map(ymd) };
+      ui.syncing = false; commit();
+      ui.msg = 'ClickUp read: ' + touched + ' people updated, ' + recs + ' recording dates. Save for the team to keep it.'; render();
+    }).catch(function (err) {
+      ui.syncing = false; ui.msg = 'ClickUp refresh failed: ' + String((err && err.message) || err).slice(0, 140); render();
+    });
+  }
+
+  /* ---------- saving: the page republishes itself with the new numbers inside ---------- */
+  function buildDoc(state) {
+    var css = document.getElementById('css').textContent, code = document.getElementById('code').textContent;
+    var json = JSON.stringify(state).replace(/</g, '\\u003c');
+    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Capacity board</title>\n' +
+      '<meta name="claude:search" content="Capacity board for a video production team. It shows, per role, how much work client contracts ask for against what each team member can deliver in a month, with a gauge that says when to start hiring and how many more clients fit. People edit each person\'s capacity, clients, contracts, recording dates and pods, refresh delivery numbers from ClickUp, then save for everyone. Also called a capacity planner, resourcing board or hiring signal dashboard.">\n' +
+      '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">\n' +
+      '<style id="css">' + css + '</style>\n</head>\n<body>\n<div id="app"></div>\n<dialog id="dlg"></dialog>\n' +
+      '<script type="application/json" id="state">' + json + '<\/script>\n<script id="code">' + code + '<\/script>\n</body>\n</html>\n';
+  }
+  function save() {
+    if (!artifactNs) { ui.msg = 'Saving for the team is not available in this view. Your changes stay on this device.'; return render(); }
+    var next = JSON.parse(JSON.stringify(S));
+    next.rev = (SEED.rev || 0) + 1; next.updated = dKey(new Date());
+    ui.saving = true; ui.msg = ''; render();
+    artifactNs.publish(buildDoc(next)).then(function () { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }).catch(function (err) {
+      var code = (err && (err.code || err.message)) || '';
+      ui.saving = false;
+      ui.msg = /not_writer|not_granted/.test(code) ? 'You can view this board but not save it. Ask the owner for edit access.'
+        : /conflict/.test(code) ? 'Someone saved just before you. The board is reloading with their version.' : 'Could not save (' + code + '). Your changes are still on this device.';
+      render();
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>

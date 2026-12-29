@@ -1,0 +1,638 @@
+{
+ "rev": 1,
+ "updated": "2026-12-29",
+ "sync": {
+  "at": "2026-12-28",
+  "weeks": [
+   "2026-11-02",
+   "2026-11-09",
+   "2026-11-16",
+   "2026-11-23",
+   "2026-11-30",
+   "2026-12-07",
+   "2026-12-14",
+   "2026-12-21"
+  ]
+ },
+ "settings": {
+  "warn": 80,
+  "crit": 90,
+  "buffer": 10,
+  "stdVideos": 4
+ },
+ "pods": [
+  {
+   "id": "a",
+   "name": "Pod A"
+  },
+  {
+   "id": "b",
+   "name": "Pod B"
+  }
+ ],
+ "roles": [
+  {
+   "id": "ideas",
+   "name": "Strategy and ideas",
+   "short": "Ideas",
+   "unit": "ideas",
+   "basis": "video",
+   "offset": -4,
+   "spread": 1,
+   "hireCap": 40,
+   "hire": "strategist"
+  },
+  {
+   "id": "concepts",
+   "name": "Thumbnail concepts",
+   "short": "Concepts",
+   "unit": "concept sets",
+   "basis": "video",
+   "offset": -3,
+   "spread": 1,
+   "hireCap": 60,
+   "hire": "thumbnail strategist"
+  },
+  {
+   "id": "scripts",
+   "name": "Scripts",
+   "short": "Scripts",
+   "unit": "scripts",
+   "basis": "video",
+   "offset": -2,
+   "spread": 2,
+   "hireCap": 20,
+   "hire": "freelance scriptwriter"
+  },
+  {
+   "id": "edit",
+   "name": "Editing",
+   "short": "Edit",
+   "unit": "edits",
+   "basis": "video",
+   "offset": 0,
+   "spread": 4,
+   "hireCap": 8,
+   "hire": "editor"
+  },
+  {
+   "id": "qc",
+   "name": "Video QC",
+   "short": "QC",
+   "unit": "reviews",
+   "basis": "video",
+   "offset": 1,
+   "spread": 4,
+   "hireCap": 60,
+   "hire": "video QC"
+  },
+  {
+   "id": "thumbs",
+   "name": "Thumbnail design",
+   "short": "Thumbs",
+   "unit": "thumbnails",
+   "basis": "video",
+   "offset": 1,
+   "spread": 4,
+   "hireCap": 20,
+   "hire": "freelance designer"
+  },
+  {
+   "id": "accounts",
+   "name": "Client management",
+   "short": "CSM",
+   "unit": "clients",
+   "basis": "client",
+   "offset": 0,
+   "spread": 1,
+   "hireCap": 20,
+   "hire": "CSM"
+  }
+ ],
+ "clients": [
+  {
+   "id": "c1",
+   "name": "Sample Client 1",
+   "pod": "a",
+   "videos": 8,
+   "start": "",
+   "end": "",
+   "paused": false,
+   "verified": true,
+   "fee": null,
+   "per": {},
+   "months": {
+    "2027-01": {
+     "rec": "2027-01-12"
+    }
+   },
+   "note": "Sample data.",
+   "alias": [
+    "Sample Client 1"
+   ],
+   "cu": {
+    "folder": null,
+    "list": null,
+    "labels": []
+   },
+   "stage": "active",
+   "live": {
+    "delivered": {
+     "2026-11": 7,
+     "2026-12": 6
+    }
+   },
+   "src": "contract"
+  },
+  {
+   "id": "c2",
+   "name": "Sample Client 2",
+   "pod": "a",
+   "videos": 6,
+   "start": "",
+   "end": "",
+   "paused": false,
+   "verified": true,
+   "fee": null,
+   "per": {
+    "edit": 0,
+    "qc": 0
+   },
+   "months": {},
+   "note": "Sample data.",
+   "alias": [
+    "Sample Client 2"
+   ],
+   "cu": {
+    "folder": null,
+    "list": null,
+    "labels": []
+   },
+   "stage": "active",
+   "live": {
+    "delivered": {
+     "2026-11": 5,
+     "2026-12": 4
+    }
+   },
+   "src": "contract"
+  },
+  {
+   "id": "c3",
+   "name": "Sample Client 3",
+   "pod": "a",
+   "videos": 4,
+   "start": "",
+   "end": "",
+   "paused": false,
+   "verified": false,
+   "fee": null,
+   "per": {},
+   "months": {},
+   "note": "Sample data.",
+   "alias": [
+    "Sample Client 3"
+   ],
+   "cu": {
+    "folder": null,
+    "list": null,
+    "labels": []
+   },
+   "stage": "active",
+   "live": {
+    "delivered": {
+     "2026-11": 3,
+     "2026-12": 2
+    }
+   },
+   "src": "default"
+  },
+  {
+   "id": "c4",
+   "name": "Sample Client 4",
+   "pod": "",
+   "videos": 4,
+   "start": "",
+   "end": "",
+   "paused": false,
+   "verified": false,
+   "fee": null,
+   "per": {},
+   "months": {},
+   "note": "Sample data.",
+   "alias": [
+    "Sample Client 4"
+   ],
+   "cu": {
+    "folder": null,
+    "list": null,
+    "labels": []
+   },
+   "stage": "active",
+   "live": {
+    "delivered": {
+     "2026-11": 3,
+     "2026-12": 2
+    }
+   },
+   "src": "default"
+  },
+  {
+   "id": "c5",
+   "name": "Sample Client 5",
+   "pod": "",
+   "videos": 4,
+   "start": "",
+   "end": "",
+   "paused": false,
+   "verified": false,
+   "fee": null,
+   "per": {},
+   "months": {},
+   "note": "Sample data.",
+   "alias": [
+    "Sample Client 5"
+   ],
+   "cu": {
+    "folder": null,
+    "list": null,
+    "labels": []
+   },
+   "stage": "active",
+   "live": {
+    "delivered": {
+     "2026-11": 3,
+     "2026-12": 2
+    }
+   },
+   "src": "oldboard"
+  },
+  {
+   "id": "c6",
+   "name": "Sample Client 6",
+   "pod": "",
+   "videos": 4,
+   "start": "",
+   "end": "",
+   "paused": false,
+   "verified": false,
+   "fee": null,
+   "per": {},
+   "months": {},
+   "note": "Sample data.",
+   "alias": [
+    "Sample Client 6"
+   ],
+   "cu": {
+    "folder": null,
+    "list": null,
+    "labels": []
+   },
+   "stage": "active",
+   "live": {
+    "delivered": {
+     "2026-11": 3,
+     "2026-12": 2
+    }
+   },
+   "src": "default"
+  },
+  {
+   "id": "c7",
+   "name": "Sample Client 7",
+   "pod": "",
+   "videos": 2,
+   "start": "",
+   "end": "",
+   "paused": false,
+   "verified": false,
+   "fee": null,
+   "per": {
+    "ideas": 0,
+    "concepts": 0,
+    "scripts": 0,
+    "thumbs": 0
+   },
+   "months": {},
+   "note": "Sample data.",
+   "alias": [
+    "Sample Client 7"
+   ],
+   "cu": {
+    "folder": null,
+    "list": null,
+    "labels": []
+   },
+   "stage": "active",
+   "live": {
+    "delivered": {
+     "2026-11": 1,
+     "2026-12": 0
+    }
+   },
+   "src": "default"
+  },
+  {
+   "id": "c8",
+   "name": "Sample Client 8",
+   "pod": "",
+   "videos": 4,
+   "start": "",
+   "end": "",
+   "paused": false,
+   "verified": false,
+   "fee": null,
+   "per": {},
+   "months": {},
+   "note": "Sample data.",
+   "alias": [
+    "Sample Client 8"
+   ],
+   "cu": {
+    "folder": null,
+    "list": null,
+    "labels": []
+   },
+   "stage": "active",
+   "live": {
+    "delivered": {
+     "2026-11": 3,
+     "2026-12": 2
+    }
+   },
+   "src": "default"
+  }
+ ],
+ "people": [
+  {
+   "id": "p1",
+   "name": "Strategist One",
+   "role": "ideas",
+   "type": "ft",
+   "perMonth": 40,
+   "avail": 100,
+   "start": "",
+   "pod": "",
+   "measured": false,
+   "note": "Sample data.",
+   "src": "guess",
+   "cu": [
+    1001
+   ]
+  },
+  {
+   "id": "p2",
+   "name": "Concept Artist",
+   "role": "concepts",
+   "type": "ft",
+   "perMonth": 50,
+   "avail": 100,
+   "start": "",
+   "pod": "",
+   "measured": false,
+   "note": "Sample data.",
+   "src": "call",
+   "cu": [
+    1002
+   ]
+  },
+  {
+   "id": "p3",
+   "name": "Writer One",
+   "role": "scripts",
+   "type": "ft",
+   "perMonth": 25,
+   "avail": 100,
+   "start": "",
+   "pod": "",
+   "measured": false,
+   "note": "Sample data.",
+   "src": "call",
+   "cu": [
+    1003
+   ],
+   "live": {
+    "weeks": [
+     3,
+     4,
+     5,
+     4,
+     6,
+     5,
+     4,
+     5
+    ],
+    "avg": 19.5
+   }
+  },
+  {
+   "id": "p4",
+   "name": "Writer Two",
+   "role": "scripts",
+   "type": "fl",
+   "perMonth": 15,
+   "avail": 100,
+   "start": "",
+   "pod": "",
+   "measured": false,
+   "note": "Sample data.",
+   "src": "guess",
+   "cu": [
+    1004
+   ],
+   "live": {
+    "weeks": [
+     1,
+     2,
+     2,
+     3,
+     2,
+     3,
+     2,
+     3
+    ],
+    "avg": 9.7
+   }
+  },
+  {
+   "id": "p5",
+   "name": "Editor One",
+   "role": "edit",
+   "type": "ft",
+   "perMonth": 12,
+   "avail": 100,
+   "start": "",
+   "pod": "",
+   "measured": false,
+   "note": "Sample data.",
+   "src": "guess",
+   "cu": [
+    1005
+   ],
+   "live": {
+    "weeks": [
+     2,
+     3,
+     2,
+     3,
+     3,
+     2,
+     3,
+     2
+    ],
+    "avg": 10.8
+   }
+  },
+  {
+   "id": "p6",
+   "name": "Editor Two",
+   "role": "edit",
+   "type": "ft",
+   "perMonth": 12,
+   "avail": 100,
+   "start": "",
+   "pod": "",
+   "measured": false,
+   "note": "Sample data.",
+   "src": "guess",
+   "cu": [
+    1006
+   ],
+   "live": {
+    "weeks": [
+     2,
+     2,
+     3,
+     2,
+     2,
+     3,
+     2,
+     2
+    ],
+    "avg": 9.7
+   }
+  },
+  {
+   "id": "p7",
+   "name": "Editor Three",
+   "role": "edit",
+   "type": "fl",
+   "perMonth": 8,
+   "avail": 100,
+   "start": "",
+   "pod": "",
+   "measured": false,
+   "note": "Sample data.",
+   "src": "guess",
+   "cu": [
+    1007
+   ],
+   "live": {
+    "weeks": [
+     1,
+     1,
+     2,
+     1,
+     2,
+     1,
+     1,
+     2
+    ],
+    "avg": 6.0
+   }
+  },
+  {
+   "id": "p8",
+   "name": "Reviewer",
+   "role": "qc",
+   "type": "ft",
+   "perMonth": 60,
+   "avail": 100,
+   "start": "",
+   "pod": "",
+   "measured": false,
+   "note": "Sample data.",
+   "src": "call",
+   "cu": [
+    1008
+   ]
+  },
+  {
+   "id": "p9",
+   "name": "Designer One",
+   "role": "thumbs",
+   "type": "ft",
+   "perMonth": 45,
+   "avail": 100,
+   "start": "",
+   "pod": "",
+   "measured": false,
+   "note": "Sample data.",
+   "src": "call",
+   "cu": [
+    1009
+   ],
+   "live": {
+    "weeks": [
+     7,
+     8,
+     9,
+     8,
+     10,
+     9,
+     8,
+     9
+    ],
+    "avg": 36.8
+   }
+  },
+  {
+   "id": "p10",
+   "name": "Account Manager",
+   "role": "accounts",
+   "type": "ft",
+   "perMonth": 12,
+   "avail": 100,
+   "start": "",
+   "pod": "",
+   "measured": false,
+   "note": "Sample data.",
+   "src": "call",
+   "cu": [
+    1010
+   ]
+  },
+  {
+   "id": "p11",
+   "name": "CSM",
+   "role": "accounts",
+   "type": "open",
+   "perMonth": 20,
+   "avail": 100,
+   "start": "",
+   "pod": "",
+   "measured": false,
+   "note": "Sample data.",
+   "src": "guess",
+   "cu": [
+    1011
+   ]
+  }
+ ],
+ "cu": {
+  "lists": {
+   "edit": "EDIT_LIST_ID",
+   "scripts": "SCRIPT_LIST_ID",
+   "thumbs": "THUMBNAIL_LIST_ID"
+  },
+  "delivered": [
+   "client feedback pending",
+   "completed on time",
+   "completed but delayed",
+   "on time"
+  ],
+  "actualDate": "ACTUAL_DELIVERY_DATE_FIELD_ID",
+  "recDate": "RECORDING_DATE_FIELD_ID",
+  "space": "CLIENT_SPACE_ID"
+ }
+}
